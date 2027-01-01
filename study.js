@@ -72,7 +72,17 @@ const css = `
 .ms-study .ms-feedback{margin:14px 0}
 .ms-study .ms-message{background:#fff0ca;padding:7px 14px;font-size:14px;color:#8b441a}
 .ms-study .ms-message:empty{display:none}
+
+.ms-study .ms-credits{font-size:13px;line-height:1.3;text-align:center;color:#76522f;padding:4px 10px 10px;text-underline-offset:2px}
+.ms-study .ms-bar .ms-kind{margin-left:auto;max-width:100%;min-height:35px;font-size:14px}
+.ms-study .ms-bar button.ms-quiz{margin-left:0}
+.ms-study .ms-card form{display:flex;flex-wrap:wrap}
+.ms-study .ms-card input{flex:1 1 185px}
+.ms-study .ms-clue{color:#71411b}
 @media(max-width:600px){
+ .ms-study .ms-bar .ms-kind{flex:1}
+ .ms-study .ms-credits{font-size:12px}
+
  .ms-study[open]{height:94dvh}
  .ms-study .ms-head,.ms-study .ms-pager{padding:9px 10px}
  .ms-study .ms-filter,.ms-study .ms-bar{padding:0 10px 9px}
@@ -141,16 +151,23 @@ function metadata(entry) {
 }
 
 // Only quiz outcomes belong here. The game owns saved vocabulary and its server sync.
-function readHistory() {
+function readHistory(key) {
   try {
-    const stored = JSON.parse(localStorage.getItem(PROGRESS_KEY));
+    const stored = JSON.parse(localStorage.getItem(key));
     if (stored && typeof stored === "object" && !Array.isArray(stored))
       return new Map(Object.entries(stored));
   } catch {}
   return new Map();
 }
 
-export function openStudy({ entries, saved = [], save, close }) {
+export function openStudy({
+  entries,
+  saved = [],
+  save,
+  close,
+  onCorrect,
+  profile = "guest",
+}) {
   const root = el("dialog", "ms-study");
   root.setAttribute("aria-label", "Kho từ vựng");
   const head = el("div", "ms-head"),
@@ -170,7 +187,20 @@ export function openStudy({ entries, saved = [], save, close }) {
   const message = el("div", "ms-message");
   message.setAttribute("role", "status");
   root.append(el("style", "", css), head, message, browse, practice);
-  const history = readHistory();
+  const credits = el(
+    "a",
+    "ms-credits",
+    "Từ điển Anh–Việt thichhoc.com (thichhoc-dict) · CC BY-SA 4.0 · Đã chỉnh sửa",
+  );
+  credits.href = "./ATTRIBUTION.txt";
+  credits.target = "_blank";
+  credits.rel = "noopener noreferrer";
+  root.append(credits);
+  const key =
+    profile === "guest"
+      ? PROGRESS_KEY
+      : PROGRESS_KEY + ":" + String(profile).toLowerCase();
+  const history = readHistory(key);
   const names = new Set(saved.map((n) => n.toLowerCase()));
   const words = entries.filter((o) => o.name && o.vi);
   const searchIndex = new Map(
@@ -215,7 +245,12 @@ export function openStudy({ entries, saved = [], save, close }) {
     () => quiz(filtered),
     "ms-quiz",
   );
-  bar.append(...tabs, start);
+  const kind = el("select", "ms-kind");
+  kind.setAttribute("aria-label", "Cách luyện tập");
+  kind.add(new Option("Trắc nghiệm", "quiz"));
+  kind.add(new Option("Gõ từ / điền khuyết", "write"));
+  kind.add(new Option("Nghe chép chính tả", "listen"));
+  bar.append(...tabs, kind, start);
   function updateTabs() {
     tabs.forEach((b, i) => b.setAttribute("aria-pressed", String(mode === i)));
     tabs[2].textContent = "Đã lưu · " + words.filter(matchesSaved).length;
@@ -244,29 +279,50 @@ export function openStudy({ entries, saved = [], save, close }) {
     render();
   }
 
+  let clip,
+    speechTicket = 0;
+  function stopAudio() {
+    speechTicket++;
+    clip?.pause();
+    window.speechSynthesis?.cancel();
+  }
+  function play(w) {
+    stopAudio();
+    const id = speechTicket;
+    message.textContent = "";
+    const fail = () => {
+      if (id === speechTicket)
+        message.textContent =
+          "Không phát được âm thanh. Hãy kiểm tra giọng đọc tiếng Anh trên máy hoặc dùng gợi ý.";
+    };
+    const synth = () => {
+      if (id !== speechTicket) return;
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+        fail();
+        return;
+      }
+      const speech = new SpeechSynthesisUtterance(w.name);
+      speech.lang = "en-US";
+      speech.rate = 0.85;
+      speech.onerror = (e) => {
+        if (!["interrupted", "canceled"].includes(e.error)) fail();
+      };
+      speechSynthesis.speak(speech);
+    };
+    if (w.topic === "Maple Street") {
+      clip = new Audio(
+        "voice/" +
+          encodeURIComponent(w.name.toLowerCase().replaceAll(" ", "-")) +
+          ".mp3",
+      );
+      clip.play().catch(synth);
+    } else synth();
+  }
   function audioButton(w, compact = false) {
     return button(
       compact ? "Nghe " + w.name : "Phát âm",
       Volume2,
-      () => {
-        message.textContent = "";
-        const fail = () => {
-          message.textContent =
-            "Không phát được âm thanh. Hãy kiểm tra giọng đọc tiếng Anh trên máy.";
-        };
-        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
-          fail();
-          return;
-        }
-        speechSynthesis.cancel();
-        const speech = new SpeechSynthesisUtterance(w.name);
-        speech.lang = "en-US";
-        speech.rate = 0.85;
-        speech.onerror = (e) => {
-          if (!["interrupted", "canceled"].includes(e.error)) fail();
-        };
-        speechSynthesis.speak(speech);
-      },
+      () => play(w),
       "ms-audio",
       compact,
     );
@@ -298,7 +354,7 @@ export function openStudy({ entries, saved = [], save, close }) {
     results.replaceChildren();
     const total = filtered.length,
       offset = page * PAGE_SIZE;
-    start.disabled = total === 0 || words.length < 2;
+    start.disabled = total === 0;
     if (!total) {
       const reset = button("Xem tất cả", RotateCcw, () => {
         topic.value = input.value = "";
@@ -381,6 +437,8 @@ export function openStudy({ entries, saved = [], save, close }) {
   }
 
   function showCard() {
+    stopAudio();
+    message.textContent = "";
     if (!browse.hidden) {
       scroll = results.scrollTop;
       lastFocus = document.activeElement;
@@ -394,6 +452,7 @@ export function openStudy({ entries, saved = [], save, close }) {
     return card;
   }
   function back() {
+    stopAudio();
     practice.hidden = true;
     browse.hidden = false;
     heading.replaceChildren(createElement(BookOpen), "Kho từ vựng");
@@ -441,11 +500,15 @@ export function openStudy({ entries, saved = [], save, close }) {
     else record.wrong++;
     record.retry = retry;
     history.set(w.name, record);
+    if (right && onCorrect) {
+      Promise.resolve()
+        .then(() => onCorrect(w.name))
+        .catch(() => {
+          message.textContent = "Chưa đồng bộ được câu trả lời.";
+        });
+    }
     try {
-      localStorage.setItem(
-        PROGRESS_KEY,
-        JSON.stringify(Object.fromEntries(history)),
-      );
+      localStorage.setItem(key, JSON.stringify(Object.fromEntries(history)));
     } catch {
       message.textContent = "Kết quả chỉ được lưu trong lần mở này.";
     }
@@ -462,21 +525,131 @@ export function openStudy({ entries, saved = [], save, close }) {
         fill = el("div");
       fill.style.width = (100 * i) / batch.length + "%";
       progress.append(fill);
+      const listening = kind.value === "listen";
+      const prompt = listening
+        ? "Nghe và gõ từ tiếng Anh"
+        : kind.value === "write"
+          ? "Điền từ tiếng Anh"
+          : "Chọn nghĩa tiếng Việt";
       card.append(
         progress,
         el(
           "small",
           "",
-          "Câu " + (i + 1) + " / " + batch.length + " · Chọn nghĩa tiếng Việt",
+          "Câu " + (i + 1) + " / " + batch.length + " · " + prompt,
         ),
-        el("h1", "", w.name),
-        el("small", "", phonetics(w)),
       );
+      const feedback = el("div", "ms-feedback");
+      feedback.setAttribute("role", "status");
+      function nextButton() {
+        const next = button(
+          i + 1 < batch.length ? "Câu tiếp theo" : "Xem kết quả",
+          ChevronRight,
+          () => {
+            if (++i === batch.length) summary();
+            else question();
+          },
+          "ms-dark",
+        );
+        card.append(next);
+        if (w.line || w.tr) card.append(example(w));
+        next.focus();
+      }
+
+      if (kind.value !== "quiz") {
+        const form = el("form"),
+          answer = el("input");
+        answer.placeholder = "Gõ đáp án…";
+        answer.autocapitalize = "none";
+        answer.autocomplete = "off";
+        answer.spellcheck = false;
+        answer.setAttribute("aria-label", "Đáp án tiếng Anh");
+        answer.setAttribute("autocorrect", "off");
+        const check = button("Kiểm tra", Check, null, "ms-dark");
+        check.type = "submit";
+        form.append(answer, check);
+        const clues = el("div", "ms-clue");
+        const actions = el("div", "ms-flex");
+        let hints = 0,
+          attempts = 0;
+        const hint = button("Gợi ý", null, () => {
+          hints++;
+          if (listening && hints === 1) clues.textContent = w.vi;
+          else if (hints < (listening ? 3 : 2))
+            clues.textContent =
+              "Bắt đầu bằng “" +
+              w.name[0] +
+              "” · " +
+              w.name.replace(/\s/g, "").length +
+              " ký tự";
+          else {
+            clues.textContent = "Từ cần gõ: " + w.name;
+            hint.disabled = true;
+            if (!mistakes.has(w)) {
+              mistakes.add(w);
+              remember(w, false, true);
+            }
+          }
+          answer.focus();
+        });
+        if (listening) {
+          card.append(el("h3", "", "Bạn nghe được từ gì?"));
+          actions.append(button("Nghe lại", Volume2, () => play(w)));
+          play(w);
+        } else {
+          card.append(el("h3", "", w.vi));
+          if (w.pos) card.append(el("small", "", w.pos));
+          if (w.line) {
+            // Leave out the sample if it uses an inflection rather than the exact answer.
+            const escaped = w.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const masked = w.line.replace(
+              new RegExp("(?<![a-z])" + escaped + "(?![a-z])", "gi"),
+              "_____",
+            );
+            if (masked !== w.line) card.append(example({ ...w, line: masked }));
+          }
+        }
+        actions.append(hint);
+        card.append(form, actions, clues, feedback);
+        const clean = (s) =>
+          s
+            .toLowerCase()
+            .trim()
+            .replace(/[’‘]/g, "'")
+            .replace(/\s+/g, " ")
+            .replace(/[.!?]$/, "");
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          if (check.disabled || !answer.value.trim()) return;
+          const right = clean(answer.value) === clean(w.name);
+          remember(w, right, !right || mistakes.has(w));
+          if (!right) {
+            mistakes.add(w);
+            attempts++;
+            feedback.textContent =
+              attempts === 1
+                ? "Chưa đúng. Kiểm tra chính tả và thử lại nhé."
+                : attempts === 2
+                  ? "Gợi ý: " + w.name[0] + "… · " + w.vi
+                  : "Hãy nhập lại từ “" + w.name + "”.";
+            answer.focus();
+            answer.select();
+            return;
+          }
+          check.disabled = answer.disabled = true;
+          feedback.textContent =
+            "Đúng rồi! " + w.name + " " + phonetics(w) + " · " + w.vi;
+          actions.replaceChildren(audioButton(w), saveButton(w));
+          clues.remove();
+          nextButton();
+        };
+        answer.focus({ preventScroll: true });
+        return;
+      }
+      card.append(el("h1", "", w.name), el("small", "", phonetics(w)));
       const actions = el("div", "ms-flex");
       actions.append(audioButton(w), saveButton(w));
       card.append(actions);
-      const feedback = el("div", "ms-feedback");
-      feedback.setAttribute("role", "status");
       // Use filtered distractors first. A single search result can still be practiced.
       const choices = [w],
         seen = new Set([fold(w.vi)]);
@@ -515,18 +688,7 @@ export function openStudy({ entries, saved = [], save, close }) {
             choice.classList.add("ms-good");
             choice.prepend(createElement(Check));
             feedback.textContent = "Đúng rồi! " + w.name + " · " + w.vi;
-            const next = button(
-              i + 1 < batch.length ? "Câu tiếp theo" : "Xem kết quả",
-              ChevronRight,
-              () => {
-                if (++i === batch.length) summary();
-                else question();
-              },
-              "ms-dark",
-            );
-            card.append(next);
-            if (w.line || w.tr) card.append(example(w));
-            next.focus();
+            nextButton();
           },
           "ms-answer",
         );
@@ -571,7 +733,7 @@ export function openStudy({ entries, saved = [], save, close }) {
   };
   root.onkeyup = (e) => e.stopPropagation();
   root.onclose = () => {
-    window.speechSynthesis?.cancel();
+    stopAudio();
     root.remove();
     close?.();
   };
