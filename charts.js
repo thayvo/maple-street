@@ -19,7 +19,7 @@ const courses = [
   ["Business", 25, 20],
 ];
 const colors = ["#206a54", "#d57a30", "#5267a6", "#a64959"];
-const storageKey = "maple.charts.v1";
+const guestKey = "maple.charts.v1";
 const options = [
   {
     title: "Biểu đồ đường",
@@ -374,7 +374,8 @@ dialog.ms-chart {box-sizing:border-box;padding:0;border:2px solid #fff4d2;backgr
 }
 `;
 
-export function openCharts({ onCorrect } = {}) {
+export function openCharts({ onCorrect, profile="guest" } = {}) {
+  const storageKey=profile==="guest"?guestKey:guestKey+":"+String(profile).toLowerCase();
   if (document.querySelector("dialog.ms-chart[open]")) return;
   const dialog = document.createElement("dialog");
   dialog.className = "ms-chart";
