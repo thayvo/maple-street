@@ -3,6 +3,8 @@ WORKDIR /src
 COPY package*.json ./
 RUN npm ci
 COPY voice/ ./voice/
+COPY vocabulary/ ./vocabulary/
+COPY ielts.tsv ./
 COPY *.js *.mjs *.html ./
 RUN npm run build
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
