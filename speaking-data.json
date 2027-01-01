@@ -1,0 +1,670 @@
+{
+  "topics": [
+    {
+      "category": "Environment • Môi trường",
+      "en": "replacing disposable takeaway containers with returnable boxes",
+      "vi": "Đổi hộp mang đi dùng một lần sang hộp hoàn trả"
+    },
+    {
+      "category": "Environment • Môi trường",
+      "en": "charging households for each bag of mixed waste",
+      "vi": "Thu phí theo từng túi rác chưa phân loại"
+    },
+    {
+      "category": "Environment • Môi trường",
+      "en": "turning an abandoned parking lot into a wetland",
+      "vi": "Phục hồi vùng đất ngập nước từ bãi xe bỏ hoang"
+    },
+    {
+      "category": "Environment • Môi trường",
+      "en": "banning new construction along the riverbank",
+      "vi": "Hạn chế xây mới bên bờ sông"
+    },
+    {
+      "category": "Environment • Môi trường",
+      "en": "providing free food waste collection in apartment buildings",
+      "vi": "Thu gom rác thực phẩm miễn phí tại chung cư"
+    },
+    {
+      "category": "Environment • Môi trường",
+      "en": "requiring shops to take back used batteries",
+      "vi": "Yêu cầu cửa hàng nhận lại pin cũ"
+    },
+    {
+      "category": "Environment • Môi trường",
+      "en": "introducing water restrictions during dry months",
+      "vi": "Hạn chế sử dụng nước vào mùa khô"
+    },
+    {
+      "category": "Environment • Môi trường",
+      "en": "restoring native trees instead of expanding lawns",
+      "vi": "Phục hồi cây bản địa thay cho mở rộng bãi cỏ"
+    },
+    {
+      "category": "Environment • Môi trường",
+      "en": "offering grants to repair appliances instead of replacing them",
+      "vi": "Hỗ trợ sửa đồ điện thay vì mua mới"
+    },
+    {
+      "category": "Environment • Môi trường",
+      "en": "limiting tourist access to a fragile coastal habitat",
+      "vi": "Giới hạn du khách ở vùng sinh thái ven biển"
+    },
+    {
+      "category": "Climate and energy • Khí hậu và năng lượng",
+      "en": "putting solar panels on rented homes",
+      "vi": "Điện mặt trời cho nhà thuê"
+    },
+    {
+      "category": "Climate and energy • Khí hậu và năng lượng",
+      "en": "insulating older apartment buildings",
+      "vi": "Cách nhiệt chung cư cũ"
+    },
+    {
+      "category": "Climate and energy • Khí hậu và năng lượng",
+      "en": "setting up cooling centers during heat waves",
+      "vi": "Mở điểm tránh nóng trong đợt nắng nóng"
+    },
+    {
+      "category": "Climate and energy • Khí hậu và năng lượng",
+      "en": "subsidizing electric delivery vans",
+      "vi": "Trợ giá xe giao hàng chạy điện"
+    },
+    {
+      "category": "Climate and energy • Khí hậu và năng lượng",
+      "en": "building a wind farm near a fishing village",
+      "vi": "Xây điện gió gần làng chài"
+    },
+    {
+      "category": "Climate and energy • Khí hậu và năng lượng",
+      "en": "offering lower electricity prices outside peak hours",
+      "vi": "Giảm giá điện ngoài giờ cao điểm"
+    },
+    {
+      "category": "Climate and energy • Khí hậu và năng lượng",
+      "en": "requiring energy labels on rental listings",
+      "vi": "Nhãn năng lượng trên tin cho thuê"
+    },
+    {
+      "category": "Climate and energy • Khí hậu và năng lượng",
+      "en": "relocating families from flood-prone neighborhoods",
+      "vi": "Di dời dân ở vùng ngập"
+    },
+    {
+      "category": "Climate and energy • Khí hậu và năng lượng",
+      "en": "providing public charging stations in rural areas",
+      "vi": "Trạm sạc công cộng ở nông thôn"
+    },
+    {
+      "category": "Climate and energy • Khí hậu và năng lượng",
+      "en": "planting shade trees at every bus stop",
+      "vi": "Trồng cây tạo bóng mát ở trạm xe buýt"
+    },
+    {
+      "category": "Society and equality • Xã hội và bình đẳng",
+      "en": "offering free childcare to shift workers",
+      "vi": "Giữ trẻ miễn phí cho người làm theo ca"
+    },
+    {
+      "category": "Society and equality • Xã hội và bình đẳng",
+      "en": "creating mixed-income housing near good schools",
+      "vi": "Nhà ở cho nhiều nhóm thu nhập gần trường tốt"
+    },
+    {
+      "category": "Society and equality • Xã hội và bình đẳng",
+      "en": "providing free internet access in public housing",
+      "vi": "Internet miễn phí trong khu nhà ở xã hội"
+    },
+    {
+      "category": "Society and equality • Xã hội và bình đẳng",
+      "en": "keeping community centers open at night",
+      "vi": "Trung tâm cộng đồng mở buổi tối"
+    },
+    {
+      "category": "Society and equality • Xã hội và bình đẳng",
+      "en": "supporting older people who live alone",
+      "vi": "Hỗ trợ người cao tuổi sống một mình"
+    },
+    {
+      "category": "Society and equality • Xã hội và bình đẳng",
+      "en": "introducing pay transparency in local businesses",
+      "vi": "Minh bạch thu nhập ở doanh nghiệp địa phương"
+    },
+    {
+      "category": "Society and equality • Xã hội và bình đẳng",
+      "en": "giving young people a vote on neighborhood spending",
+      "vi": "Cho thanh niên bỏ phiếu về chi tiêu khu phố"
+    },
+    {
+      "category": "Society and equality • Xã hội và bình đẳng",
+      "en": "offering language classes to newly arrived families",
+      "vi": "Lớp ngôn ngữ cho gia đình mới đến"
+    },
+    {
+      "category": "Society and equality • Xã hội và bình đẳng",
+      "en": "providing public services in several languages",
+      "vi": "Dịch vụ công đa ngôn ngữ"
+    },
+    {
+      "category": "Society and equality • Xã hội và bình đẳng",
+      "en": "improving access to public buildings for wheelchair users",
+      "vi": "Lối tiếp cận công trình công cộng cho người dùng xe lăn"
+    },
+    {
+      "category": "Education • Giáo dục",
+      "en": "replacing one final exam with regular assessment",
+      "vi": "Đánh giá thường xuyên thay kỳ thi cuối khóa"
+    },
+    {
+      "category": "Education • Giáo dục",
+      "en": "making financial literacy a compulsory school subject",
+      "vi": "Môn tài chính cá nhân bắt buộc"
+    },
+    {
+      "category": "Education • Giáo dục",
+      "en": "limiting smartphone use during lessons",
+      "vi": "Hạn chế điện thoại trong tiết học"
+    },
+    {
+      "category": "Education • Giáo dục",
+      "en": "extending the school day to include arts and sports",
+      "vi": "Thêm giờ nghệ thuật và thể thao"
+    },
+    {
+      "category": "Education • Giáo dục",
+      "en": "funding free school meals for every pupil",
+      "vi": "Bữa ăn học đường miễn phí"
+    },
+    {
+      "category": "Education • Giáo dục",
+      "en": "combining online lectures with small discussion groups",
+      "vi": "Kết hợp bài giảng trực tuyến và thảo luận nhóm"
+    },
+    {
+      "category": "Education • Giáo dục",
+      "en": "allowing students to assess their teammates",
+      "vi": "Sinh viên đánh giá thành viên nhóm"
+    },
+    {
+      "category": "Education • Giáo dục",
+      "en": "offering paid placements to vocational students",
+      "vi": "Thực tập hưởng lương cho học viên nghề"
+    },
+    {
+      "category": "Education • Giáo dục",
+      "en": "replacing printed textbooks with shared tablets",
+      "vi": "Dùng máy tính bảng chung thay sách in"
+    },
+    {
+      "category": "Education • Giáo dục",
+      "en": "letting students choose when to start secondary school classes",
+      "vi": "Cho học sinh lựa chọn giờ bắt đầu học"
+    },
+    {
+      "category": "Work and business • Việc làm và doanh nghiệp",
+      "en": "introducing a four-day working week",
+      "vi": "Tuần làm việc bốn ngày"
+    },
+    {
+      "category": "Work and business • Việc làm và doanh nghiệp",
+      "en": "requiring managers to publish promotion criteria",
+      "vi": "Công bố tiêu chí thăng chức"
+    },
+    {
+      "category": "Work and business • Việc làm và doanh nghiệp",
+      "en": "allowing new employees to work entirely from home",
+      "vi": "Nhân viên mới làm hoàn toàn từ xa"
+    },
+    {
+      "category": "Work and business • Việc làm và doanh nghiệp",
+      "en": "funding retraining for workers displaced by automation",
+      "vi": "Đào tạo lại lao động bị thay bởi tự động hóa"
+    },
+    {
+      "category": "Work and business • Việc làm và doanh nghiệp",
+      "en": "giving workers a right to ignore messages after hours",
+      "vi": "Quyền ngắt liên lạc ngoài giờ"
+    },
+    {
+      "category": "Work and business • Việc làm và doanh nghiệp",
+      "en": "making entry-level salaries public",
+      "vi": "Công khai lương đầu vào"
+    },
+    {
+      "category": "Work and business • Việc làm và doanh nghiệp",
+      "en": "offering apprenticeships instead of unpaid internships",
+      "vi": "Học nghề thay cho thực tập không lương"
+    },
+    {
+      "category": "Work and business • Việc làm và doanh nghiệp",
+      "en": "giving small firms priority in public contracts",
+      "vi": "Ưu tiên doanh nghiệp nhỏ trong hợp đồng công"
+    },
+    {
+      "category": "Work and business • Việc làm và doanh nghiệp",
+      "en": "providing shared offices outside the city center",
+      "vi": "Văn phòng chung ở ngoại thành"
+    },
+    {
+      "category": "Work and business • Việc làm và doanh nghiệp",
+      "en": "letting staff choose their own training budget",
+      "vi": "Cho nhân viên tự chọn ngân sách đào tạo"
+    },
+    {
+      "category": "Health and lifestyle • Sức khỏe và lối sống",
+      "en": "building walking trails around industrial estates",
+      "vi": "Đường đi bộ quanh khu công nghiệp"
+    },
+    {
+      "category": "Health and lifestyle • Sức khỏe và lối sống",
+      "en": "expanding access to school counseling",
+      "vi": "Mở rộng tư vấn học đường"
+    },
+    {
+      "category": "Health and lifestyle • Sức khỏe và lối sống",
+      "en": "restricting advertising for sugary drinks near schools",
+      "vi": "Hạn chế quảng cáo nước ngọt gần trường"
+    },
+    {
+      "category": "Health and lifestyle • Sức khỏe và lối sống",
+      "en": "offering free fitness classes in local parks",
+      "vi": "Lớp vận động miễn phí ở công viên"
+    },
+    {
+      "category": "Health and lifestyle • Sức khỏe và lối sống",
+      "en": "introducing shorter shifts for hospital staff",
+      "vi": "Rút ngắn ca làm trong bệnh viện"
+    },
+    {
+      "category": "Health and lifestyle • Sức khỏe và lối sống",
+      "en": "keeping public swimming pools open later",
+      "vi": "Hồ bơi công cộng mở muộn"
+    },
+    {
+      "category": "Health and lifestyle • Sức khỏe và lối sống",
+      "en": "providing healthier food at transport hubs",
+      "vi": "Đồ ăn lành mạnh tại đầu mối giao thông"
+    },
+    {
+      "category": "Health and lifestyle • Sức khỏe và lối sống",
+      "en": "encouraging employers to schedule regular screen breaks",
+      "vi": "Nghỉ mắt giữa ca"
+    },
+    {
+      "category": "Health and lifestyle • Sức khỏe và lối sống",
+      "en": "offering evening appointments at community clinics",
+      "vi": "Khám ngoài giờ tại phòng khám cộng đồng"
+    },
+    {
+      "category": "Health and lifestyle • Sức khỏe và lối sống",
+      "en": "creating quiet public spaces for rest",
+      "vi": "Không gian yên tĩnh để nghỉ ngơi"
+    },
+    {
+      "category": "Transport • Giao thông",
+      "en": "introducing a congestion charge in the city center",
+      "vi": "Thu phí ùn tắc ở trung tâm"
+    },
+    {
+      "category": "Transport • Giao thông",
+      "en": "running buses through the night",
+      "vi": "Xe buýt hoạt động xuyên đêm"
+    },
+    {
+      "category": "Transport • Giao thông",
+      "en": "requiring motorcycle riders to wear helmets",
+      "vi": "Yêu cầu đội mũ bảo hiểm"
+    },
+    {
+      "category": "Transport • Giao thông",
+      "en": "turning a traffic lane into a protected cycle route",
+      "vi": "Đổi làn xe thành đường xe đạp có bảo vệ"
+    },
+    {
+      "category": "Transport • Giao thông",
+      "en": "offering free public transport to students",
+      "vi": "Miễn phí giao thông công cộng cho sinh viên"
+    },
+    {
+      "category": "Transport • Giao thông",
+      "en": "building a new bridge across the river",
+      "vi": "Xây cầu qua sông"
+    },
+    {
+      "category": "Transport • Giao thông",
+      "en": "reducing parking spaces outside schools",
+      "vi": "Giảm chỗ đỗ xe trước cổng trường"
+    },
+    {
+      "category": "Transport • Giao thông",
+      "en": "replacing short domestic flights with high-speed rail",
+      "vi": "Thay chuyến bay ngắn bằng đường sắt cao tốc"
+    },
+    {
+      "category": "Transport • Giao thông",
+      "en": "making ticket machines accessible to people without bank cards",
+      "vi": "Máy bán vé phục vụ người không có thẻ ngân hàng"
+    },
+    {
+      "category": "Transport • Giao thông",
+      "en": "introducing car-free Sundays in shopping districts",
+      "vi": "Chủ nhật không ô tô tại phố mua sắm"
+    },
+    {
+      "category": "Technology and media • Công nghệ và truyền thông",
+      "en": "using AI tutors in public schools",
+      "vi": "Gia sư AI trong trường công"
+    },
+    {
+      "category": "Technology and media • Công nghệ và truyền thông",
+      "en": "requiring clear labels on synthetic videos",
+      "vi": "Gắn nhãn video tổng hợp"
+    },
+    {
+      "category": "Technology and media • Công nghệ và truyền thông",
+      "en": "installing cameras at busy intersections",
+      "vi": "Lắp camera tại giao lộ"
+    },
+    {
+      "category": "Technology and media • Công nghệ và truyền thông",
+      "en": "introducing a digital-only booking system at city hall",
+      "vi": "Đặt lịch trực tuyến hoàn toàn tại tòa thị chính"
+    },
+    {
+      "category": "Technology and media • Công nghệ và truyền thông",
+      "en": "providing free computer training for older adults",
+      "vi": "Hướng dẫn máy tính cho người cao tuổi"
+    },
+    {
+      "category": "Technology and media • Công nghệ và truyền thông",
+      "en": "allowing students to use translation tools in class",
+      "vi": "Công cụ dịch trong lớp"
+    },
+    {
+      "category": "Technology and media • Công nghệ và truyền thông",
+      "en": "supporting nonprofit local newsrooms",
+      "vi": "Hỗ trợ báo chí địa phương phi lợi nhuận"
+    },
+    {
+      "category": "Technology and media • Công nghệ và truyền thông",
+      "en": "restricting personalized advertising aimed at children",
+      "vi": "Hạn chế quảng cáo cá nhân hóa cho trẻ em"
+    },
+    {
+      "category": "Technology and media • Công nghệ và truyền thông",
+      "en": "making public Wi-Fi available on commuter trains",
+      "vi": "Wi-Fi công cộng trên tàu"
+    },
+    {
+      "category": "Technology and media • Công nghệ và truyền thông",
+      "en": "requiring human review of automated hiring decisions",
+      "vi": "Con người xem lại quyết định tuyển dụng tự động"
+    },
+    {
+      "category": "Housing and cities • Nhà ở và đô thị",
+      "en": "converting empty offices into apartments",
+      "vi": "Biến văn phòng trống thành căn hộ"
+    },
+    {
+      "category": "Housing and cities • Nhà ở và đô thị",
+      "en": "limiting short-term rentals near universities",
+      "vi": "Hạn chế cho thuê ngắn hạn gần trường"
+    },
+    {
+      "category": "Housing and cities • Nhà ở và đô thị",
+      "en": "building taller apartment blocks near stations",
+      "vi": "Tăng tầng nhà ở cạnh ga"
+    },
+    {
+      "category": "Housing and cities • Nhà ở và đô thị",
+      "en": "providing rent support to first-time tenants",
+      "vi": "Hỗ trợ người thuê nhà lần đầu"
+    },
+    {
+      "category": "Housing and cities • Nhà ở và đô thị",
+      "en": "preserving historic buildings in commercial areas",
+      "vi": "Bảo tồn công trình lịch sử"
+    },
+    {
+      "category": "Housing and cities • Nhà ở và đô thị",
+      "en": "turning unused land into community gardens",
+      "vi": "Vườn cộng đồng ở đất trống"
+    },
+    {
+      "category": "Housing and cities • Nhà ở và đô thị",
+      "en": "creating pedestrian areas around outdoor markets",
+      "vi": "Khu đi bộ quanh chợ"
+    },
+    {
+      "category": "Housing and cities • Nhà ở và đô thị",
+      "en": "expanding street lighting in residential areas",
+      "vi": "Đèn đường ở khu dân cư"
+    },
+    {
+      "category": "Housing and cities • Nhà ở và đô thị",
+      "en": "building playgrounds within walking distance of every home",
+      "vi": "Sân chơi gần nhà"
+    },
+    {
+      "category": "Housing and cities • Nhà ở và đô thị",
+      "en": "requiring developers to provide affordable housing",
+      "vi": "Yêu cầu bố trí nhà ở giá phù hợp"
+    },
+    {
+      "category": "Culture and tourism • Văn hóa và du lịch",
+      "en": "charging visitors a fee to maintain heritage sites",
+      "vi": "Thu phí du khách để bảo tồn di sản"
+    },
+    {
+      "category": "Culture and tourism • Văn hóa và du lịch",
+      "en": "making museum admission free on weekends",
+      "vi": "Bảo tàng miễn phí cuối tuần"
+    },
+    {
+      "category": "Culture and tourism • Văn hóa và du lịch",
+      "en": "supporting local crafts through school workshops",
+      "vi": "Dạy nghề thủ công tại trường"
+    },
+    {
+      "category": "Culture and tourism • Văn hóa và du lịch",
+      "en": "limiting cruise ship arrivals during peak season",
+      "vi": "Giới hạn tàu du lịch mùa cao điểm"
+    },
+    {
+      "category": "Culture and tourism • Văn hóa và du lịch",
+      "en": "funding neighborhood festivals with public money",
+      "vi": "Tài trợ lễ hội bằng ngân sách công"
+    },
+    {
+      "category": "Culture and tourism • Văn hóa và du lịch",
+      "en": "protecting minority languages through local radio",
+      "vi": "Bảo tồn ngôn ngữ thiểu số qua phát thanh"
+    },
+    {
+      "category": "Culture and tourism • Văn hóa và du lịch",
+      "en": "offering grants to independent cinemas",
+      "vi": "Hỗ trợ rạp phim độc lập"
+    },
+    {
+      "category": "Culture and tourism • Văn hóa và du lịch",
+      "en": "training residents to lead walking tours",
+      "vi": "Đào tạo người dân dẫn tour đi bộ"
+    },
+    {
+      "category": "Culture and tourism • Văn hóa và du lịch",
+      "en": "opening historic landmarks for evening events",
+      "vi": "Mở di tích cho sự kiện buổi tối"
+    },
+    {
+      "category": "Culture and tourism • Văn hóa và du lịch",
+      "en": "promoting domestic tourism during the low season",
+      "vi": "Khuyến khích du lịch nội địa mùa thấp điểm"
+    },
+    {
+      "category": "Food and consumption • Tiêu dùng và thực phẩm",
+      "en": "selling imperfect fruit at a discount",
+      "vi": "Giảm giá trái cây không đẹp"
+    },
+    {
+      "category": "Food and consumption • Tiêu dùng và thực phẩm",
+      "en": "requiring restaurants to offer smaller portions",
+      "vi": "Yêu cầu nhà hàng có suất nhỏ"
+    },
+    {
+      "category": "Food and consumption • Tiêu dùng và thực phẩm",
+      "en": "opening farmers’ markets at railway stations",
+      "vi": "Chợ nông sản tại nhà ga"
+    },
+    {
+      "category": "Food and consumption • Tiêu dùng và thực phẩm",
+      "en": "offering discounts for reusable cups",
+      "vi": "Giảm giá khi mang cốc tái sử dụng"
+    },
+    {
+      "category": "Food and consumption • Tiêu dùng và thực phẩm",
+      "en": "donating unsold groceries to community kitchens",
+      "vi": "Tặng thực phẩm tồn cho bếp cộng đồng"
+    },
+    {
+      "category": "Food and consumption • Tiêu dùng và thực phẩm",
+      "en": "introducing a deposit on reusable packaging",
+      "vi": "Đặt cọc bao bì tái sử dụng"
+    },
+    {
+      "category": "Food and consumption • Tiêu dùng và thực phẩm",
+      "en": "restricting fast fashion advertising in public spaces",
+      "vi": "Hạn chế quảng cáo thời trang nhanh"
+    },
+    {
+      "category": "Food and consumption • Tiêu dùng và thực phẩm",
+      "en": "giving consumers access to spare parts",
+      "vi": "Cung cấp linh kiện thay thế cho người tiêu dùng"
+    },
+    {
+      "category": "Food and consumption • Tiêu dùng và thực phẩm",
+      "en": "offering cooking classes in public housing complexes",
+      "vi": "Lớp nấu ăn trong khu nhà ở xã hội"
+    },
+    {
+      "category": "Food and consumption • Tiêu dùng và thực phẩm",
+      "en": "giving local producers more shelf space in supermarkets",
+      "vi": "Tăng không gian trưng bày hàng địa phương"
+    },
+    {
+      "category": "Civic life • Đời sống cộng đồng",
+      "en": "holding public consultations before major construction projects",
+      "vi": "Tham vấn trước dự án xây dựng lớn"
+    },
+    {
+      "category": "Civic life • Đời sống cộng đồng",
+      "en": "creating a community fund for emergency repairs",
+      "vi": "Quỹ sửa chữa khẩn cấp"
+    },
+    {
+      "category": "Civic life • Đời sống cộng đồng",
+      "en": "recruiting volunteers to help new residents",
+      "vi": "Tình nguyện viên hỗ trợ cư dân mới"
+    },
+    {
+      "category": "Civic life • Đời sống cộng đồng",
+      "en": "setting aside library rooms for free tutoring",
+      "vi": "Phòng thư viện dành cho phụ đạo miễn phí"
+    },
+    {
+      "category": "Civic life • Đời sống cộng đồng",
+      "en": "asking residents to report noise through a mobile app",
+      "vi": "Phản ánh tiếng ồn qua ứng dụng"
+    },
+    {
+      "category": "Civic life • Đời sống cộng đồng",
+      "en": "introducing community service for minor offenses",
+      "vi": "Lao động cộng đồng cho vi phạm nhẹ"
+    },
+    {
+      "category": "Civic life • Đời sống cộng đồng",
+      "en": "publishing local spending decisions online",
+      "vi": "Công khai chi tiêu địa phương"
+    },
+    {
+      "category": "Civic life • Đời sống cộng đồng",
+      "en": "letting residents design their own parks",
+      "vi": "Cư dân tự thiết kế công viên"
+    },
+    {
+      "category": "Civic life • Đời sống cộng đồng",
+      "en": "offering shared transport to evening community events",
+      "vi": "Xe đưa đón sự kiện buổi tối"
+    },
+    {
+      "category": "Civic life • Đời sống cộng đồng",
+      "en": "opening a public advice desk at the shopping mall",
+      "vi": "Quầy hướng dẫn dịch vụ công tại trung tâm thương mại"
+    }
+  ],
+  "roles": [
+    "families with young children",
+    "older residents who live alone",
+    "employees who work night shifts",
+    "students on a limited budget",
+    "people who have recently moved to the area"
+  ],
+  "limits": [
+    "the initial funding will last only six months",
+    "most of the meetings will take place online",
+    "the project will start in only one neighborhood",
+    "the city cannot hire any extra staff this year",
+    "local businesses will have to cover half the cost"
+  ],
+  "templates": [
+    [
+      "How do you feel about {topic} if {limit}, especially from the perspective of {role}?",
+      "What everyday problem might {topic} solve for {role} given that {limit}?",
+      "If {limit}, how exactly could {topic} change a typical day for {role}?",
+      "Could you give a concrete example of {role} benefiting from {topic} even though {limit}?",
+      "What might critics of {topic} say about the impact on {role} once they learn that {limit}?",
+      "Would a different approach serve {role} better than {topic} if {limit}?",
+      "How would you check whether {topic} actually helps {role}, bearing in mind that {limit}?",
+      "What would you say to persuade a skeptical neighbor that {topic} is worth considering for {role} even if {limit}?"
+    ],
+    [
+      "Imagine {limit}. What is the first question you would ask {role} about {topic}?",
+      "Why might opinions on {topic} differ among {role} when {limit}?",
+      "What link do you see between {topic} and the cost of living for {role} if {limit}?",
+      "If {limit}, what evidence about {topic} would you seek before making a promise to {role}?",
+      "Who else might be affected by {topic} besides {role}, particularly if {limit}?",
+      "Suppose {role} oppose {topic} because {limit}. How would you respond without dismissing their concerns?",
+      "What compromise on {topic} could you offer {role} under the condition that {limit}?",
+      "Given that {limit}, how would you summarize the case for and against {topic} in two sentences for {role}?"
+    ],
+    [
+      "Would {role} see {topic} as a priority if they knew that {limit}?",
+      "What might prevent {role} from having a say in the decision about {topic} if {limit}?",
+      "If {limit}, how could {topic} have an indirect effect on {role}?",
+      "What local experience could help explain why {role} might welcome or resist {topic} when {limit}?",
+      "Some people think {topic} sounds fair in theory. If {limit}, could it still put {role} at a disadvantage?",
+      "How could a small change to the plan for {topic} make it more inclusive for {role} given that {limit}?",
+      "What unintended consequence of {topic} should officials watch for among {role} if {limit}?",
+      "Would you advise {role} to support, reject or postpone {topic} now that you know {limit}?"
+    ],
+    [
+      "If {limit}, what does {topic} mean in practical terms for {role}?",
+      "How might the needs of {role} influence the debate about {topic} when {limit}?",
+      "Given that {limit}, what chain of events could connect {topic} to a change in the routines of {role}?",
+      "What would a realistic first week of {topic} look like for {role}, assuming {limit}?",
+      "Why might {topic} be less effective for {role} than officials expect if {limit}?",
+      "If {limit}, which part of the proposal for {topic} should {role} be allowed to change?",
+      "How would you compare the short-term and long-term consequences of {topic} for {role} if {limit}?",
+      "What information would make you reconsider your position on {topic} for {role}, given that {limit}?"
+    ],
+    [
+      "A local paper is covering the debate about {topic}. If {limit}, which concern of {role} deserves the headline?",
+      "What assumptions about {role} might be hidden in a proposal for {topic} when {limit}?",
+      "If {limit}, how might {topic} affect the choices available to {role}?",
+      "Could you describe a situation in which {topic} makes little difference to {role} because {limit}?",
+      "If {role} are divided over {topic}, how should a council reach a decision given that {limit}?",
+      "Which is more important for {role}, speed or fairness, when it comes to {topic} and {limit}?",
+      "What would count as a sign that {topic} has failed to meet the needs of {role} if {limit}?",
+      "How would you explain your final recommendation on {topic} to {role} in plain English, including the fact that {limit}?"
+    ]
+  ]
+}

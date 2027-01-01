@@ -2,6 +2,32 @@ import { build } from "esbuild";
 import { copyFileSync as cp, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 const resolve = createRequire(import.meta.url).resolve;
+
+// Keep the advertised speaking practice count reproducible after content edits.
+const { topics, roles, limits, templates } = createRequire(import.meta.url)(
+  "./speaking-data.json",
+);
+const variants = new Set();
+topics.forEach((topic, i) =>
+  roles.forEach((role, j) =>
+    limits.forEach((limit, k) => {
+      const batch = templates[(i + j + k) % templates.length];
+      if (batch.length !== 8)
+        throw Error("Each speaking scenario needs 8 turns");
+      for (const q of batch) {
+        const question = q
+          .replaceAll("{topic}", topic.en)
+          .replaceAll("{role}", role)
+          .replaceAll("{limit}", limit);
+        if (!question.trim() || /[{}]/.test(question))
+          throw Error("Invalid speaking prompt");
+        variants.add(question);
+      }
+    }),
+  ),
+);
+if (variants.size !== 24000)
+  throw Error("Expected 24,000 distinct speaking prompts");
 mkdirSync("dist", { recursive: true });
 cp("index.html", "dist/index.html");
 for (const subset of ["latin", "latin-ext", "vietnamese"])

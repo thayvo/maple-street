@@ -1,5 +1,6 @@
 import { openStudy } from "./study.js";
 import { openAccount } from "./account.js";
+import { openSpeaking } from "./speaking.js";
 import { openCharts } from "./charts.js";
 import { catalog } from "./catalog.js";
 import { districts } from "./city.js";
@@ -25,6 +26,7 @@ import {
   Check,
   GraduationCap,
   ChartNoAxesCombined,
+  Mic,
   ClipboardCheck,
   CircleUserRound,
 } from "lucide";
@@ -45,6 +47,7 @@ const icons = {
   Check,
   GraduationCap,
   ChartNoAxesCombined,
+  Mic,
   ClipboardCheck,
   CircleUserRound,
 };
@@ -1580,7 +1583,18 @@ function book() {
 }
 $("#book").onclick = book;
 $("#study").onclick = () => openVocabulary();
-$("#charts").onclick = openWriting;
+$("#charts").onclick = () => {
+  openPanel(
+    '<h2>Góc IELTS</h2>' +
+    '<button class="list" id="speak-english"><i data="Mic"></i>Speaking<small>Phòng luyện nói →</small></button>' +
+    '<button class="list" id="write-english"><i data="ChartNoAxesCombined"></i>Writing<small>Biểu đồ Task 1 →</small></button>'
+  );
+  $("#write-english").onclick = openWriting;
+  $("#speak-english").onclick = () => {
+    closePanel();
+    openSpeaking({ profile });
+  };
+};
 $("#account").onclick = () => {
   freeze();
   openAccount({ online, username, flush });
