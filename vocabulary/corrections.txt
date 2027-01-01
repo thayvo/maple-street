@@ -1,0 +1,48 @@
+mean|noun|giá trị trung bình
+share|noun|thị phần; tỷ trọng
+total|noun|tổng số
+figure|noun|con số, số liệu
+growth|noun|sự tăng trưởng
+table|noun|bảng số liệu; cái bàn
+rate|noun|tỷ lệ; tốc độ
+reach|verb|đạt tới
+fall|verb|giảm xuống
+remain|verb|vẫn giữ ở một trạng thái
+volume|noun|khối lượng; dung lượng
+grow|verb|tăng trưởng
+represent|verb|đại diện cho; chiếm
+pattern|noun|quy luật; dạng biến động
+sharp|adjective|mạnh, rõ rệt
+decade|noun|thập kỷ
+trend|noun|xu hướng
+climb|verb|tăng dần
+narrow|verb|thu hẹp
+curve|noun|đường cong
+dramatic|adjective|rất lớn, đột biến
+recover|verb|phục hồi
+index|noun|chỉ số
+weekly|adjective|hằng tuần
+decrease|verb|giảm xuống
+collapse|verb|sụt mạnh; sụp đổ
+margin|noun|biên độ; mức chênh lệch
+slight|adjective|nhẹ, nhỏ
+breakdown|noun|sự phân chia theo nhóm
+plunge|verb|giảm đột ngột
+dip|verb|giảm nhẹ trong thời gian ngắn
+marginal|adjective|rất nhỏ, không đáng kể
+rebound|verb|tăng trở lại sau khi giảm
+flatten|verb|chững lại; trở nên bằng phẳng
+stagnate|verb|đình trệ, không tăng trưởng
+power|noun|điện năng; sức mạnh
+right|noun|quyền lợi
+fine|noun|tiền phạt
+solution|noun|giải pháp
+degree|noun|bằng cấp; mức độ
+time|noun|thời gian; lần
+line|noun|đường biểu diễn; đường kẻ
+bar|noun|thanh, cột trên biểu đồ
+pie|noun|bánh nướng có nhân
+interest|noun|sự quan tâm; tiền lãi
+still|adverb|vẫn, còn
+decline|noun|sự sụt giảm
+education|noun|giáo dục
