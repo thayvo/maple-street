@@ -1,3 +1,18 @@
+Maple Street · Nguồn dữ liệu từ vựng
+
+Dữ liệu từ điển: Từ điển Anh–Việt thichhoc.com (thichhoc-dict),
+giấy phép CC BY-SA 4.0.
+https://github.com/thichhoc-org/thichhoc-dict
+Nguồn gốc: WordNet 3.1 (Princeton), CMUdict (CMU), Wiktionary.
+Đã chỉnh sửa dữ liệu.
+
+Bản nguồn dùng để chọn lọc, rút gọn, hiệu đính và gắn chủ đề:
+https://github.com/thichhoc-org/thichhoc-dict/tree/4d6e92e8bcf8e3e762410c2b0a9f98fea8e62e5b
+Dữ liệu từ điển phái sinh trong Maple Street áp dụng CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+Các thông báo dưới đây được giữ từ nguồn gốc. Nội dung nói về
+“repo này” trong thông báo gốc chỉ kho thichhoc-dict.
+
 LICENSE — dữ liệu từ điển Anh–Việt (dict-en-vi)
 ================================================
 

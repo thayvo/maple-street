@@ -21,6 +21,7 @@ for (const pkg of ["three", "lucide", "@fontsource-variable/nunito"])
 await build({
   entryPoints: ["game.js"],
   bundle: true,
+  loader: { ".tsv": "text" },
   minify: true,
   outfile: "dist/game.js",
 });
@@ -28,3 +29,4 @@ import { writeFileSync } from "node:fs";
 writeFileSync("dist/mode.txt", "local");
 import { cpSync } from "node:fs";
 cpSync("voice", "dist/voice", { recursive: true });
+cp("vocabulary/ATTRIBUTION.txt", "dist/ATTRIBUTION.txt");
