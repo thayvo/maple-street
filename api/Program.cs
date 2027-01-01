@@ -3,6 +3,8 @@ using System.Text.Json;
 using System.Security.Cryptography;
 
 var builder = WebApplication.CreateBuilder(args);
+// Allow 5,000 headwords even when each UTF-16 code unit is JSON-escaped.
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 2 * 1024 * 1024);
 var connection = builder.Configuration.GetConnectionString("Maple")
     ?? throw new InvalidOperationException("Set ConnectionStrings__Maple");
 var app = builder.Build();
@@ -27,8 +29,28 @@ app.MapGet("/api/save", async (HttpContext ctx) => {
     return Results.Text((await cmd.ExecuteScalarAsync())?.ToString() ?? "null","application/json");
 });
 app.MapPut("/api/save", async (HttpContext ctx, Save data) => {
-    if (data.Stage is < 0 or > 6 || data.Words is null || data.Words.Length>100 ||
-        data.Words.Any(w=>string.IsNullOrWhiteSpace(w)||w.Length>45)) return Results.BadRequest();
+    const int maxWords = 5_000;
+    const int maxWordLength = 45;
+
+    // A sync can combine an entire local notebook with an entire server notebook.
+    if (data.Stage is < 0 or > 6 || data.Words is null || data.Words.Length > maxWords * 2)
+        return Results.BadRequest();
+
+    var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    var words = new List<string>();
+    foreach (var entry in data.Words)
+    {
+        var word = entry?.Trim();
+        if (string.IsNullOrEmpty(word) || word.Length > maxWordLength || word.Any(char.IsControl))
+            return Results.BadRequest();
+        if (seen.Add(word))
+            words.Add(word);
+        if (words.Count > maxWords)
+            return Results.BadRequest();
+    }
+
+    // Preserve the order and spelling of each first occurrence for older clients.
+    data = data with { Words = words.ToArray() };
     var key=Player(ctx);
     await using var db = new MySqlConnection(connection);
     await db.OpenAsync();
