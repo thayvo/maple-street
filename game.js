@@ -1,3 +1,9 @@
+import { openStudy } from "./study.js";
+import { openAccount } from "./account.js";
+import { openCharts } from "./charts.js";
+import { catalog } from "./catalog.js";
+import { districts } from "./city.js";
+import { createAdventure, buildScene } from "./adventure.js";
 import { software } from "./raster.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -17,7 +23,10 @@ import {
   HelpCircle,
   Star,
   Check,
-  Backpack,
+  GraduationCap,
+  ChartNoAxesCombined,
+  ClipboardCheck,
+  CircleUserRound,
 } from "lucide";
 const icons = {
   Map,
@@ -34,7 +43,10 @@ const icons = {
   HelpCircle,
   Star,
   Check,
-  Backpack,
+  GraduationCap,
+  ChartNoAxesCombined,
+  ClipboardCheck,
+  CircleUserRound,
 };
 const $ = (s) => document.querySelector(s);
 function decorate() {
@@ -839,7 +851,80 @@ function raster(s, w, h, center, scale, az, el) {
   renderer.render(s, cam);
   return { canvas: renderer.domElement, cam, scale, w, h };
 }
-const atlas = raster(street, 3264, 1360, new V(5, 1, 0), 75, angle, pitch);
+function streetView(target) {
+  return raster(target, 3264, 1360, new V(5, 1, 0), 75, angle, pitch);
+}
+const originalAtlas = streetView(street);
+const streetObjectCount = objects.length;
+let atlas = originalAtlas,
+  districtIndex = -1;
+const residents = () => objects.slice(streetObjectCount);
+function chapterDone(o) {
+  return state.completed.includes(
+    "city:staff:" + o.root.userData.employee.join("-"),
+  );
+}
+function travel(index, x = 0) {
+  if (index !== -1 && !districts[index]) return;
+  closePanel();
+  freeze();
+  if (index !== districtIndex) {
+    // Release the previous district's geometry and pixels before moving on.
+    objects.length = streetObjectCount;
+    districtIndex = index;
+    if (index === -1) {
+      scene = street;
+      atlas = originalAtlas;
+    } else {
+      scene = new T.Scene();
+      buildScene({
+        s: scene,
+        index,
+        b,
+        ball,
+        cyl,
+        group,
+        leaf,
+        person,
+        T,
+        item,
+      });
+      scene.updateMatrixWorld();
+      for (const o of residents()) locate(o);
+      atlas = streetView(scene);
+      const names = atlas.canvas.getContext("2d");
+      names.textBaseline = "middle";
+      names.font = "1000 32px Nunito, sans-serif";
+      names.fillStyle = "#fff8dc";
+      names.textAlign = "center";
+      for (const o of residents()) {
+        const [, i] = o.root.userData.employee;
+        const label = districts[index].staff[i].shop;
+        const [x, y] = loc(o.pos.x, -3.1, 3.75);
+        names.save();
+        names.translate(x, y);
+        names.rotate(0.061);
+        names.fillText(label, 0, 0, 335);
+        names.restore();
+      }
+    }
+  }
+  if (index === -1) {
+    outside();
+    go(x);
+  } else {
+    indoor = null;
+    player.x = -6.95;
+    player.z = 0.85;
+    player.dir = 0;
+    dog.x = player.x + 1.26;
+    dog.z = 0.98;
+    $("#action").hidden = false;
+    $("#keys").hidden = false;
+  }
+  update();
+  draw(performance.now());
+}
 let indoor;
 const sprites = [[], []];
 for (let t = 0; t < 2; t++) {
@@ -858,11 +943,68 @@ let player = { x: 0, z: 0.62, dir: 0 },
   keys = {},
   pending = null,
   focus = null;
-let state = JSON.parse(
-    localStorage.getItem("mapleV1") || '{"stage":0,"words":[]}',
-  ),
+let state = { stage: 0, words: [], completed: [] };
+let ready = false,
   online = false,
-  chain = Promise.resolve();
+  username = null,
+  profile = "guest",
+  cacheKey = "mapleV1";
+let chain = Promise.resolve(true),
+  syncFailed = false,
+  stale = false;
+let adventure;
+function paused() {
+  return !ready || !!document.querySelector("dialog[open]");
+}
+function freeze() {
+  keys = {};
+  dest = pending = null;
+  hover = null;
+}
+function unique(strings, length, limit) {
+  const seen = new Set(),
+    out = [];
+  for (const value of strings) {
+    if (typeof value !== "string") continue;
+    const item = value.trim(),
+      id = item.toLowerCase();
+    if (
+      !item ||
+      item.length > length ||
+      /[\u0000-\u001f\u007f]/.test(item) ||
+      seen.has(id)
+    )
+      continue;
+    seen.add(id);
+    out.push(item);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+function normalize(save) {
+  const list = (v) => (Array.isArray(v) ? v : []);
+  return {
+    stage: Number.isInteger(save?.stage)
+      ? Math.max(0, Math.min(6, save.stage))
+      : 0,
+    words: unique(list(save?.words), 45, 5000),
+    completed: unique(list(save?.completed), 100, 2000),
+  };
+}
+function readLocal() {
+  try {
+    return JSON.parse(localStorage.getItem(cacheKey));
+  } catch {
+    return null;
+  }
+}
+function writeLocal(dirty = false) {
+  try {
+    localStorage.setItem(cacheKey, JSON.stringify({ ...state, dirty }));
+  } catch {
+    if (!online) toast("Không thể lưu tiến độ trên trình duyệt này.");
+  }
+}
 const tasks = [
   ["Gặp Milo", "Chọn Milo để đeo dây dắt.", "Milo"],
   ["Tìm rêu", "Bấm vào rêu trên đá bên trái hộp thư.", "Moss"],
@@ -878,6 +1020,24 @@ function task() {
   return tasks[state.stage];
 }
 function update() {
+  if (districtIndex >= 0) {
+    const employees = residents();
+    const n = employees.filter(chapterDone).length;
+    $("#location").textContent = districts[districtIndex].name;
+    $("#title").textContent = districts[districtIndex].vi;
+    $("#goal").textContent =
+      n === 4
+        ? "Hoàn tất! Mở bản đồ để đi tiếp."
+        : "Chọn nhân viên để luyện hội thoại.";
+    $("#step").textContent = n + "/4";
+    $("#fill").style.width = 25 * n + "%";
+    $("#count").textContent = state.words.length;
+    $("#leave").hidden = true;
+    $("#action span").textContent = n === 4 ? "Bản đồ" : "Gặp NPC";
+    return;
+  }
+  $("#action span").textContent =
+    state.stage === 6 ? "Kết quả" : "Đi cùng Milo";
   $("#title").textContent = task()[0];
   $("#goal").textContent = task()[1];
   $("#step").textContent = state.stage + "/6";
@@ -893,42 +1053,118 @@ function update() {
           : "Maple Street";
   $("#leave").hidden = scene !== kitchen;
 }
-function persist() {
-  localStorage.mapleV1 = JSON.stringify(state);
-  update();
-  if (online) {
-    let body = JSON.stringify(state);
-    chain = chain
-      .then(async () => {
-        let r = await fetch("/api/save", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body,
-        });
-        if (!r.ok) throw Error();
-      })
-      .catch(() => {
-        online = false;
-        toast("Đã lưu trên máy. Không thể đồng bộ.");
-      });
+function rejectStale() {
+  if (stale) return;
+  stale = true;
+  // A different tab signed in or out. Never post into the new session.
+  location.reload();
+}
+async function fetchBounded(url, opts = {}) {
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), 10000);
+  try {
+    return await fetch(url, {
+      cache: "no-store",
+      credentials: "same-origin",
+      ...opts,
+      signal: timeout.signal,
+    });
+  } finally {
+    clearTimeout(timer);
   }
+}
+const profileHeader = () => ({ "X-Maple-User": username ?? "" });
+function persist() {
+  update();
+  writeLocal(online);
+  if (!online || stale) return;
+  const body = JSON.stringify(state);
+  const request = chain.then(async () => {
+    if (stale) return false;
+    try {
+      const res = await fetchBounded("/api/save", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", ...profileHeader() },
+        body,
+      });
+      if (res.status === 409) {
+        rejectStale();
+        return false;
+      }
+      if (!res.ok) throw Error();
+      syncFailed = false;
+      if (chain === request) writeLocal(false);
+      return true;
+    } catch {
+      syncFailed = true;
+      toast("Đã lưu trên máy. Chưa đồng bộ được.");
+      return false;
+    }
+  });
+  chain = request;
+}
+async function flush() {
+  await chain;
+  if (stale) return false;
+  if (syncFailed) persist();
+  return chain;
 }
 async function sync() {
   try {
-    if ((await (await fetch("/mode.txt")).text()).trim() !== "server") return;
-    const r = await fetch("/api/save");
-    if (!r.ok) return;
-    let remote = await r.json();
-    if (remote) {
-      state.stage = Math.max(remote.stage, state.stage);
-      state.words = [...new Set([...remote.words, ...state.words])];
+    const mode = await fetchBounded("/mode.txt");
+    if (!mode.ok || (await mode.text()).trim() !== "server") {
+      state = normalize(readLocal());
+      return;
+    }
+    const me = await fetchBounded("/api/me");
+    if (!me.ok) throw Error();
+    const data = await me.json();
+    if (!(
+      data.username === null ||
+      (typeof data.username === "string" &&
+        /^[a-zA-Z0-9_]{3,24}$/.test(data.username))
+    ))
+      throw Error();
+    username = data.username;
+    if (username) {
+      profile = "user:" + username.toLowerCase();
+      cacheKey += ":" + profile;
+    }
+    const res = await fetchBounded("/api/save", { headers: profileHeader() });
+    if (res.status === 409) {
+      rejectStale();
+      return;
+    }
+    if (!res.ok) throw Error();
+    const remote = await res.json(),
+      cached = readLocal(),
+      local = normalize(cached);
+    state = normalize(remote);
+    // Keep old guest progress. Only include a signed-in account cache for pending retries.
+    if (!username || cached?.dirty) {
+      state = normalize({
+        stage: Math.max(local.stage, state.stage),
+        words: [...state.words, ...local.words],
+        completed: [...state.completed, ...local.completed],
+      });
     }
     online = true;
-    persist();
+    if (JSON.stringify(normalize(remote)) !== JSON.stringify(state)) persist();
+    else writeLocal();
   } catch {
     online = false;
+    state = normalize(readLocal());
+    toast("Máy chủ chưa sẵn sàng. Đang dùng dữ liệu lưu trên máy.");
   }
 }
+async function checkSession() {
+  if (!ready || !online || stale) return;
+  try {
+    const r = await fetchBounded("/api/me");
+    if (r.ok && (await r.json()).username !== username) rejectStale();
+  } catch {}
+}
+window.addEventListener("focus", checkSession);
 let notice;
 function toast(msg) {
   $("#notice").textContent = msg;
@@ -959,12 +1195,13 @@ function world(px, py) {
 }
 street.updateMatrixWorld();
 kitchen.updateMatrixWorld();
-for (let obj of objects) {
+function locate(obj) {
   let bounds = new T.Box3().setFromObject(obj.root);
   obj.pos = bounds.getCenter(new V());
   obj.top = bounds.max.y;
   if (obj.name === "Bowl") obj.pos.set(3.27, 0.29, 1.56);
 }
+for (const obj of objects) locate(obj);
 let W,
   H,
   dx,
@@ -1037,15 +1274,17 @@ function draw(t) {
   ctx.scale(scale, scale);
   ctx.drawImage(a.canvas, 0, 0);
   if (!home) {
-    let [x, y] = loc(8.31, -3.39, 3.6);
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(0.061);
-    ctx.font = "1000 37px Nunito";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#fff5ca";
-    ctx.fillText("MAPLE CAFÉ", 0, 12);
-    ctx.restore();
+    if (districtIndex < 0) {
+      let [x, y] = loc(8.31, -3.39, 3.6);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(0.061);
+      ctx.font = "1000 37px Nunito";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fff5ca";
+      ctx.fillText("MAPLE CAFÉ", 0, 12);
+      ctx.restore();
+    }
     if (state.stage > 0) {
       let [x, y] = loc(player.x + 0.25, player.z, 0.88),
         [u, v] = loc(dog.x, dog.z, 0.54);
@@ -1058,7 +1297,7 @@ function draw(t) {
     }
     let hop = walk ? Math.abs(sin(t / 108)) * 8 : 0;
     actor(0, player, hop);
-    actor(1, dog, hop * 0.75);
+    if (districtIndex < 0 || state.stage) actor(1, dog, hop * 0.75);
     if (dest) {
       let [x, y] = loc(dest.x, dest.z);
       ctx.strokeStyle = "white";
@@ -1069,7 +1308,7 @@ function draw(t) {
     }
   }
   ctx.restore();
-  let target = goalObject();
+  let target = districtIndex < 0 ? goalObject() : null;
   for (let o of [...objects, milo]) {
     if ((o === milo ? street : o.scene) !== scene) continue;
     let v = o === milo ? new V(dog.x, 1.27, dog.z) : o.pos.clone();
@@ -1096,6 +1335,7 @@ function draw(t) {
       o === target
     ) {
       let name = o.kind === "door" ? "Về nhà" : o.name;
+      if (o.root?.userData.employee && chapterDone(o)) name = "✓ " + name;
       label(
         (o === target ? "!  " : "") + name,
         x,
@@ -1134,7 +1374,7 @@ function move(u, x, z, d) {
 }
 function tick(dt) {
   walk = false;
-  if (modal.open || scene === kitchen) return;
+  if (paused() || scene === kitchen) return;
   let x =
       +(keys.d || keys.arrowright || false) -
       +(keys.a || keys.arrowleft || false),
@@ -1206,11 +1446,33 @@ const extra = [
   },
 ];
 const lexicon = [...objects.filter((o) => o.kind !== "npc"), ...extra];
-function learn(o) {
-  if (!state.words.includes(o.name)) {
-    state.words.push(o.name);
+const vocabulary = catalog(lexicon);
+function addWord(name) {
+  if (!state.words.some((n) => n.toLowerCase() === name.toLowerCase())) {
+    if (state.words.length === 5000) throw Error("Notebook full");
+    state.words.push(name);
     persist();
   }
+}
+function learn(o) {
+  addWord(o.name);
+}
+function openVocabulary(backToBook = false) {
+  freeze();
+  if (modal.open) closePanel();
+  openStudy({
+    entries: vocabulary,
+    saved: state.words,
+    save: addWord,
+    profile,
+    onCorrect: (name) => adventure.onWord(name),
+    close: backToBook ? book : undefined,
+  });
+}
+function openWriting() {
+  freeze();
+  if (modal.open) closePanel();
+  openCharts({ profile, onCorrect: (id) => adventure.onChart(id) });
 }
 let sound;
 function listen(o) {
@@ -1280,18 +1542,26 @@ function finish() {
   };
 }
 function book() {
-  let entries = lexicon.filter((o) => state.words.includes(o.name));
+  const saved = new Set(state.words.map((n) => n.toLowerCase()));
+  const entries = lexicon.filter((o) => saved.has(o.name.toLowerCase()));
   openPanel(
     "<h2>Sổ từ · " +
+      saved.size +
+      "/" +
+      vocabulary.length +
+      "</h2>" +
+      "<small>" +
+      (online && !syncFailed ? "Lưu với MySQL" : "Lưu trên trình duyệt") +
+      "</small>" +
+      '<button class="primary" id="open-all"><i data="GraduationCap"></i>Mở kho từ vựng</button>' +
+      "<p>Chọn “Đã lưu” trong kho để ôn sổ từ. Bảng xếp hạng tính số từ đã lưu.</p>" +
+      '<small>Dữ liệu từ điển: Từ điển Anh–Việt thichhoc.com (thichhoc-dict), giấy phép CC BY-SA 4.0.<br><a href="https://github.com/thichhoc-org/thichhoc-dict" target="_blank" rel="noopener noreferrer">https://github.com/thichhoc-org/thichhoc-dict</a><br>Nguồn gốc: WordNet 3.1 (Princeton), CMUdict (CMU), Wiktionary.<br>Đã chỉnh sửa dữ liệu. <a href="./ATTRIBUTION.txt" target="_blank" rel="noopener noreferrer">Nguồn và giấy phép</a></small>' +
+      '<h3 style="margin-top:16px">Đã gặp ở Maple Street · ' +
       entries.length +
       "/" +
       lexicon.length +
-      "</h2><small>" +
-      (online ? "Lưu với MySQL" : "Lưu trên trình duyệt") +
-      "</small>" +
-      (entries.length
-        ? ""
-        : "<p>Chọn chấm cam trên đồ vật để ghi từ đầu tiên.</p>") +
+      "</h3>" +
+      (entries.length ? "" : "<p>Chọn chấm cam để khám phá từ trên phố.</p>") +
       entries
         .map(
           (o) =>
@@ -1303,11 +1573,18 @@ function book() {
         )
         .join(""),
   );
+  $("#open-all").onclick = () => openVocabulary(true);
   content
     .querySelectorAll(".list")
-    .forEach((b, i) => (b.onclick = () => card(entries[i], true)));
+    .forEach((btn, i) => (btn.onclick = () => card(entries[i], true)));
 }
 $("#book").onclick = book;
+$("#study").onclick = () => openVocabulary();
+$("#charts").onclick = openWriting;
+$("#account").onclick = () => {
+  freeze();
+  openAccount({ online, username, flush });
+};
 function outside() {
   scene = street;
   indoor = null;
@@ -1448,6 +1725,8 @@ function interact(o) {
     enter();
     return;
   }
+  if (o.root?.userData.employee)
+    return adventure.talk(...o.root.userData.employee);
   if (o.kind === "npc") chat(o);
   else card(o);
 }
@@ -1505,6 +1784,12 @@ canvas.onpointermove = (e) => {
 };
 canvas.onpointerleave = () => (hover = null);
 function mission() {
+  if (districtIndex >= 0) {
+    const next = residents().find((o) => !chapterDone(o));
+    if (next) approach(next);
+    else adventure.openMap();
+    return;
+  }
   if (state.stage === 1) {
     if (scene === kitchen) outside();
     go(-1.3);
@@ -1524,45 +1809,30 @@ function mission() {
   approach(o);
 }
 $("#quest").onclick = $("#action").onclick = mission;
-$("#map").onclick = () => {
-  let stops = [
-    [-6.6, "Pickup truck", "Xe bán tải"],
-    [0, "Home", "Nhà riêng"],
-    [7.55, "Maple Café", "Gặp Mia"],
-    [15.53, "Maple Park", "Gặp Sam"],
-  ];
-  openPanel(
-    '<h2><i data="Map"></i>Maple Street</h2><p>Chọn điểm đến để tự đi bộ.</p>' +
-      stops
-        .map(
-          (s) =>
-            '<button class="list">' +
-            s[1] +
-            "<small>" +
-            s[2] +
-            " →</small></button>",
-        )
-        .join(""),
-  );
-  content.querySelectorAll(".list").forEach(
-    (b, i) =>
-      (b.onclick = () => {
-        closePanel();
-        outside();
-        go(stops[i][0]);
-      }),
-  );
+$("#quest").onkeydown = (e) => {
+  if (["Enter", " "].includes(e.key)) {
+    e.preventDefault();
+    mission();
+  }
 };
+$("#map").onclick = () => adventure.openMap();
+$("#missions").onclick = () => adventure.openMissions();
 $("#help").onclick = () =>
   openPanel(
-    "<h2>Cách chơi</h2><p>Đi bằng WASD, phím mũi tên hoặc chạm mặt đường. Phím E tương tác gần bạn. Chọn chấm cam để học từ.</p><p>Bấm thẻ nhiệm vụ để đến mục tiêu. Mở bản đồ để đi xa hoặc về nhà. Chạm cửa nhà xanh để khám phá bếp.</p><p>Thử tự gõ câu tiếng Anh khi gặp Mia và Sam. Hai nhân vật hiểu một số chủ đề định sẵn. Từ vựng được lưu tự động.</p>",
+    "<h2>Cách chơi</h2><p>Đi bằng WASD, phím mũi tên hoặc chạm mặt đường. Phím E tương tác gần bạn. Chọn chấm cam để học từ.</p><p>Bấm thẻ nhiệm vụ để đến mục tiêu. Mở bản đồ để đi xa hoặc về nhà. Chạm cửa nhà xanh để khám phá bếp.</p><p>Dùng Bản đồ để khám phá 12 địa điểm. Nói chuyện với nhân viên và tự điền câu trả lời. Mục Nhiệm vụ ghi nhận kết quả luyện tập.</p><p>Thử tự gõ câu tiếng Anh khi gặp Mia và Sam. Hai nhân vật hiểu một số chủ đề định sẵn. Từ vựng được lưu tự động.</p>",
   );
 onkeydown = (e) => {
-  if (modal.open || e.ctrlKey || e.metaKey) return;
+  if (paused() || e.ctrlKey || e.metaKey) return;
   let k = e.key.toLowerCase();
   keys[k] = true;
   if (k === "e" && !e.repeat) {
     if (scene === kitchen) return mission();
+    if (districtIndex >= 0) {
+      const closest = residents().sort(
+        (a, b) => Math.abs(a.pos.x - player.x) - Math.abs(b.pos.x - player.x),
+      )[0];
+      return approach(closest);
+    }
     let near = [
       milo,
       ...objects.filter((o) => o.kind === "door" || o.kind === "npc"),
@@ -1589,8 +1859,28 @@ function clock() {
     String(n % 60).padStart(2, "0");
 }
 setInterval(clock, 10000);
-decorate();
-update();
-sync();
-$("#loading").hidden = true;
-requestAnimationFrame(frame);
+async function start() {
+  decorate();
+  await sync();
+  if (stale) return;
+  adventure = createAdventure({
+    state,
+    persist,
+    travel,
+    closePanel,
+    openPanel,
+    toast,
+    openVocabulary: () => openVocabulary(),
+    openWriting,
+  });
+  if (username) {
+    $("#account span").textContent =
+      username.length > 9 ? username.slice(0, 8) + "…" : username;
+    $("#account").title = username + " · Tài khoản và bảng xếp hạng";
+  }
+  ready = true;
+  update();
+  $("#loading").hidden = true;
+  requestAnimationFrame(frame);
+}
+start();
