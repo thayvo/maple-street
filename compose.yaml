@@ -1,0 +1,25 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: maple
+      MYSQL_USER: maple
+      MYSQL_PASSWORD: ${MAPLE_PASSWORD:?Set MAPLE_PASSWORD in .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - maple-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$${MYSQL_PASSWORD}" mysql -umaple -Dmaple -e "SELECT 1"']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  app:
+    build: .
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      ConnectionStrings__Maple: "Server=db;Database=maple;User ID=maple;Password=${MAPLE_PASSWORD};"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  maple-data:
