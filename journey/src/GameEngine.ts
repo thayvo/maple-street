@@ -281,7 +281,12 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
       )
         return;
       const k = e.key.toLowerCase();
-      if (!e.repeat && k === "e") use();
+      if (k === "e") {
+        // The interaction mounts an autofocus input during keydown. Do not type the shortcut into it.
+        e.preventDefault();
+        if (!e.repeat) use();
+        return;
+      }
       if (!e.repeat && k === "v") cam.first = !cam.first;
       player.keys.add(k);
     },

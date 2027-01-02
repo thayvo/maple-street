@@ -200,9 +200,10 @@ function App() {
         <select
           aria-label="Chế độ học"
           value={lesson.mode}
-          onChange={(e) =>
-            setLesson({ ...lesson, mode: e.target.value as Mode })
-          }
+          onChange={(e) => {
+            setLesson({ ...lesson, mode: e.target.value as Mode });
+            e.currentTarget.blur();
+          }}
         >
           {modes.map((m) => (
             <option key={m}>{m}</option>

@@ -100,7 +100,9 @@ export class InteractionSystem {
     const list = [...this.w.targets].filter(([, v]) => this.w.canReach(p, v));
     list.sort(([a, v], [b, u]) => score(a, v) - score(b, u));
     function score(name: Target, v: Vector3) {
-      return name === goal ? -1 : distance(p, v) + (name === "Milo" ? 2 : 0);
+      return name === goal
+        ? -1
+        : Math.hypot(distance(p, v), v.y - 1.1) + (name === "Milo" ? 2 : 0);
     }
     return list[0]?.[0];
   }
