@@ -1,0 +1,9 @@
+# Studio handoff
+
+SpeakingEngine accepts content/ielts/speaking-studio.json copied from feature/speaking-studio at 6d8f92f. Keep the original scene indices and turn keys only for legacy draft compatibility. The 24,000 generated prompts are tested for rendering parity only and excluded from reviewed totals. Render topic/category controls from the data. Use card([topic,role,limit], turn) for turns 0–7, write for edits and recent for resume. Select a random valid triple in the host if desired. Keep profile-local drafts private. The host retains permission requests, recording, playback and releasing media resources. Only pass ephemeral playback handles to record. Never include those or personal notes in the outbox.
+
+Use partOne for familiar subjects, cueCard and CueSession.phase(epochMs) for Part 2, discussion for Part 3. Pass an optional conclusion flag. Use practice with an opaque question ID, then request model with a deferred supplier. No band assignment. The timers are practice defaults. No claim of official test material.
+
+WritingEngine retains the original solved/missed keys and 13 fictional exercises from charts.js. Supply graph data from charts.ts to the host renderer. Shuffle a copy of the choices in the host. The answer key is private to the exercise view. Translate a structured numerical submission into checkChange with an instructor-selected expected form, direction and unit. Use percentage-points for a change in shares, percent for a relative change. Zero baselines are undefined. Use describeSeries for trend prompts. The Visual union allows mixed charts, processes and maps. Only the four existing types have ready-to-use datasets. Free essays require separate review.
+
+Run node --test tests/learning/*.mjs and tsc -p tests/learning/tsconfig.json. UI, recording and server integration require separate host tests.
