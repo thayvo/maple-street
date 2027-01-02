@@ -1,0 +1,1482 @@
+openapi: 3.0.3
+info:
+  title: Maple Street API
+  version: 1.0.0
+  description: See README.md for per-event evidence, reset and retry rules.
+servers:
+- url: /api/v1
+security:
+- cookie: []
+paths:
+  /auth/register:
+    post:
+      summary: register
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      security: []
+  /auth/login:
+    post:
+      summary: login
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      security: []
+  /auth/me:
+    get:
+      summary: Current account or guest
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+  /auth/password:
+    post:
+      summary: Change password and revoke other sessions
+      responses:
+        '204':
+          description: Done
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Password'
+  /auth/logout:
+    post:
+      summary: End cookie session
+      responses:
+        '204':
+          description: Done
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+  /auth/logout-others:
+    post:
+      summary: Revoke other sessions
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  revoked:
+                    type: integer
+                    minimum: 0
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      parameters:
+      - name: X-Maple-Player
+        in: header
+        required: true
+        schema:
+          type: string
+  /guest-import/preview:
+    get:
+      summary: Inspect same-browser guest bookmarks
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestPreview'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /guest-import/confirm:
+    post:
+      summary: Copy recognized guest bookmarks without XP
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recognized:
+                    type: integer
+                    minimum: 0
+                  xp:
+                    type: integer
+                    minimum: 0
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmImport'
+      parameters:
+      - name: X-Maple-Player
+        in: header
+        required: true
+        schema:
+          type: string
+  /profile:
+    get:
+      summary: Profile and queue binding
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      summary: Replace preferences using current version
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Settings'
+      parameters:
+      - name: X-Maple-Player
+        in: header
+        required: true
+        schema:
+          type: string
+  /worlds/maple/state:
+    get:
+      summary: Resolve spawn and pose
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/World'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      summary: Compare and swap position
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/World'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/World'
+      parameters:
+      - name: X-Maple-Player
+        in: header
+        required: true
+        schema:
+          type: string
+  /quests/milo:
+    get:
+      summary: Resume Milo
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Milo'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /quests/milo/actions:
+    post:
+      summary: Complete next action only
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Milo'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Action'
+      parameters:
+      - name: X-Maple-Player
+        in: header
+        required: true
+        schema:
+          type: string
+  /quests:
+    get:
+      summary: Milo and current periods
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /quests/{id}/claim:
+    post:
+      summary: Claim once for current period
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quest'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Claim'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - daily
+          - weekly
+          - monthly
+      - name: X-Maple-Player
+        in: header
+        required: true
+        schema:
+          type: string
+  /learning/events:
+    post:
+      summary: Verify a single event
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Outcome'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Event'
+      parameters:
+      - name: X-Maple-Player
+        in: header
+        required: true
+        schema:
+          type: string
+  /learning/events/batch:
+    post:
+      summary: Ordered independent transactions
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BatchResult'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Event'
+              minItems: 1
+              maxItems: 50
+      parameters:
+      - name: X-Maple-Player
+        in: header
+        required: true
+        schema:
+          type: string
+  /learning/attempts:
+    get:
+      summary: Page by ascending row ID
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: cursor
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+  /learning/mistakes:
+    get:
+      summary: Page by ascending row ID
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: cursor
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+  /reviews/due:
+    get:
+      summary: Page by ascending row ID
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: cursor
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+  /reviews/schedule:
+    get:
+      summary: Page by ascending row ID
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: cursor
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+  /reviews/immediate:
+    get:
+      summary: Page by ascending row ID
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: cursor
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+  /vocabulary/progress:
+    get:
+      summary: Page by ascending row ID
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: cursor
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+  /learning/statistics:
+    get:
+      summary: Attempt counts
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Statistics'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /leaderboards:
+    get:
+      summary: Verified XP only
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Board'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: period
+        in: query
+        schema:
+          type: string
+          enum:
+          - daily
+          - weekly
+          - monthly
+          - all
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+  /inventory:
+    get:
+      summary: Read inventory
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /relationships:
+    get:
+      summary: Read relationships
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /pets:
+    get:
+      summary: Read pets
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /achievements:
+    get:
+      summary: Read achievements
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /fast-travel:
+    get:
+      summary: Read fast-travel
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /worlds/maple/progress:
+    get:
+      summary: Read worlds/maple/progress
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /content/manifest:
+    get:
+      summary: Active content release and compatibility
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+  /audio/{audioId}:
+    get:
+      summary: Public audio metadata. No binary response.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Audio'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      parameters:
+      - name: audioId
+        in: path
+        required: true
+        schema:
+          type: string
+  /bootstrap:
+    get:
+      summary: Signed-in snapshot. Guest or expired session returns 401.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contentVersion:
+                    type: string
+                  registryVersion:
+                    type: string
+                  profile:
+                    $ref: '#/components/schemas/Profile'
+                  world:
+                    $ref: '#/components/schemas/World'
+                  saveVersion:
+                    type: integer
+                    minimum: 0
+                  milo:
+                    type: object
+                    additionalProperties: true
+                  daily:
+                    $ref: '#/components/schemas/Quest'
+                  weekly:
+                    $ref: '#/components/schemas/Quest'
+                  monthly:
+                    $ref: '#/components/schemas/Quest'
+                  reviewDueCount:
+                    type: integer
+                    minimum: 0
+                  immediateRetryCount:
+                    type: integer
+                    minimum: 0
+                  lastSyncAt:
+                    type: string
+                    format: date-time
+                    nullable: true
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /learning/analytics:
+    get:
+      summary: Private activity range by local calendar day plus current totals
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: period
+        in: query
+        schema:
+          type: string
+          enum:
+          - day
+          - week
+          - month
+components:
+  securitySchemes:
+    cookie:
+      type: apiKey
+      in: cookie
+      name: maple.account
+  schemas:
+    Credentials:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+      - username
+      - password
+    Password:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+      required:
+      - currentPassword
+      - newPassword
+    Account:
+      type: object
+      properties:
+        username:
+          type: string
+          nullable: true
+    Profile:
+      type: object
+      properties:
+        playerId:
+          type: string
+        username:
+          type: string
+        passwordRecoveryEnabled:
+          type: boolean
+        settings:
+          $ref: '#/components/schemas/Settings'
+        level:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+        totalXp:
+          type: integer
+          minimum: 0
+        currentXp:
+          type: integer
+          minimum: 0
+        nextLevelRequirement:
+          type: integer
+          minimum: 0
+        learningStreak:
+          type: integer
+          minimum: 0
+        totalStudyDays:
+          type: integer
+          minimum: 0
+        completedQuests:
+          type: integer
+          minimum: 0
+        vocabularyMastered:
+          type: integer
+          minimum: 0
+        currentDistrict:
+          type: string
+    Action:
+      type: object
+      properties:
+        actionId:
+          type: string
+        eventId:
+          type: string
+        targetId:
+          type: string
+        evidenceId:
+          type: string
+      required:
+      - actionId
+      - eventId
+      - targetId
+    Milo:
+      type: object
+      properties:
+        questId:
+          type: string
+        status:
+          type: string
+        currentStage:
+          type: integer
+          minimum: 0
+          maximum: 6
+        questVersion:
+          type: integer
+          minimum: 1
+        currentActionId:
+          type: string
+          nullable: true
+        completedActions:
+          type: array
+          items:
+            type: string
+        startedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        claimedAt:
+          type: string
+          format: date-time
+          nullable: true
+        objectives:
+          type: array
+          items:
+            type: object
+            properties:
+              actionId:
+                type: string
+              type:
+                type: string
+              targetId:
+                type: string
+              sceneId:
+                type: string
+              status:
+                type: string
+              dialogueId:
+                type: string
+                nullable: true
+      required:
+      - questId
+      - currentStage
+    Claim:
+      type: object
+      properties:
+        periodKey:
+          type: string
+      required:
+      - periodKey
+    Quest:
+      type: object
+      properties:
+        questId:
+          type: string
+        periodKey:
+          type: string
+        status:
+          type: string
+        goals:
+          type: object
+          additionalProperties: true
+        counts:
+          type: object
+          additionalProperties: true
+        xp:
+          type: integer
+          minimum: 0
+    Event:
+      type: object
+      properties:
+        eventId:
+          type: string
+        attemptId:
+          type: string
+        sessionId:
+          type: string
+        worldId:
+          type: string
+        districtId:
+          type: string
+        sceneId:
+          type: string
+        objectId:
+          type: string
+        npcId:
+          type: string
+        questId:
+          type: string
+        vocabularyId:
+          type: string
+        senseId:
+          type: string
+        dialogueId:
+          type: string
+        exerciseId:
+          type: string
+        questionId:
+          type: string
+        schemaVersion:
+          type: string
+          enum:
+          - '1'
+        contentVersion:
+          type: string
+          enum:
+          - 1.0.0
+        attemptNumber:
+          type: integer
+          minimum: 1
+        hintLevel:
+          type: integer
+          minimum: 0
+          maximum: 5
+        occurredAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+          - correct-independently
+          - correct-after-hint
+          - incorrect
+          - retry-required
+          - model-answer-viewed
+          - open-response-practiced
+          - pending-evaluation
+        eventType:
+          type: string
+          enum:
+          - ViewMeaning
+          - SaveVocabulary
+          - AnswerQuestion
+          - Review
+          - ViewHint
+          - ViewModel
+          - CompleteDialogue
+          - CompleteChart
+          - CompleteSpeaking
+          - CompleteWriting
+          - CompleteReading
+          - CompleteListening
+          - Dictation
+          - Shadowing
+        answer:
+          type: string
+          maxLength: 256
+        answers:
+          type: array
+          maxItems: 16
+          items:
+            type: string
+            maxLength: 256
+        registryVersion:
+          type: string
+        turnHintLevels:
+          type: array
+          items:
+            type: integer
+            minimum: 0
+            maximum: 5
+      required:
+      - eventId
+      - eventType
+      - schemaVersion
+      - contentVersion
+      description: attemptId required except SaveVocabulary and ViewMeaning. Supply
+        vocabularyId for bookmarks, questionId for closed items, dialogueId and ordered
+        answers for dialogues. See README.md for evidence rules.
+      additionalProperties: false
+      example:
+        eventType: AnswerQuestion
+        eventId: e1
+        attemptId: a1
+        schemaVersion: '1'
+        contentVersion: 1.0.0
+        questionId: question.sense.moss.pilot
+        vocabularyId: vocab.moss
+        answer: moss
+    Outcome:
+      type: object
+      properties:
+        result:
+          type: object
+          properties:
+            status:
+              type: string
+            xp:
+              type: integer
+              minimum: 0
+            storyOnly:
+              type: boolean
+            retryOptions:
+              type: array
+              items:
+                type: string
+            supportedPhrases:
+              type: array
+              items:
+                type: string
+      example:
+        result:
+          status: correct-independently
+          xp: 5
+    BatchResult:
+      type: object
+      properties:
+        eventId:
+          type: string
+        code:
+          type: integer
+          minimum: 0
+        body:
+          type: object
+          additionalProperties: true
+    Page:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        nextCursor:
+          type: integer
+          nullable: true
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        currentVersion:
+          type: integer
+          nullable: true
+    Board:
+      type: object
+      properties:
+        username:
+          type: string
+        xp:
+          type: integer
+          minimum: 0
+    Statistics:
+      type: object
+      properties:
+        attempts:
+          type: integer
+          minimum: 0
+        correct:
+          type: integer
+          minimum: 0
+        incorrect:
+          type: integer
+          minimum: 0
+    Point:
+      type: object
+      properties:
+        worldVersion:
+          type: integer
+          minimum: 0
+        districtId:
+          type: string
+          enum:
+          - maple
+        sceneId:
+          type: string
+          enum:
+          - home
+          - street
+        positionX:
+          type: number
+        positionY:
+          type: number
+        positionZ:
+          type: number
+        rotation:
+          type: number
+    World:
+      type: object
+      properties:
+        worldVersion:
+          type: integer
+          minimum: 0
+        districtId:
+          type: string
+          enum:
+          - maple
+        sceneId:
+          type: string
+          enum:
+          - home
+          - street
+        positionX:
+          type: number
+        positionY:
+          type: number
+        positionZ:
+          type: number
+        rotation:
+          type: number
+        worldId:
+          type: string
+          enum:
+          - maple
+        saveVersion:
+          type: integer
+          minimum: 0
+        cameraYaw:
+          type: number
+        cameraPitch:
+          type: number
+        chunkId:
+          type: string
+          nullable: true
+        currentBuildingId:
+          type: string
+          nullable: true
+        lastSafePosition:
+          $ref: '#/components/schemas/Point'
+        spawnPointId:
+          type: string
+          nullable: true
+        companionState:
+          type: string
+          nullable: true
+        lastPlayedAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - worldVersion
+      - districtId
+      - sceneId
+      - positionX
+      - positionY
+      - positionZ
+      - rotation
+      - saveVersion
+      example:
+        worldId: maple
+        worldVersion: 1
+        saveVersion: 0
+        districtId: maple
+        sceneId: street
+        positionX: 0
+        positionY: 0
+        positionZ: 7
+        rotation: 3.14159
+    GuestPreview:
+      type: object
+      properties:
+        previewId:
+          type: string
+        recognized:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 0
+    ConfirmImport:
+      type: object
+      properties:
+        eventId:
+          type: string
+        previewId:
+          type: string
+        confirm:
+          type: boolean
+      required:
+      - eventId
+      - previewId
+      - confirm
+    Audio:
+      type: object
+      properties:
+        audioId:
+          type: string
+        assetVersion:
+          type: string
+        filePath:
+          type: string
+        checksum:
+          type: string
+        availability:
+          type: string
+        language:
+          type: string
+        duration:
+          type: number
+        speakerId:
+          type: string
+          nullable: true
+        accent:
+          type: string
+          nullable: true
+        vocabularyId:
+          type: string
+          nullable: true
+        sentenceId:
+          type: string
+          nullable: true
+        dialogueId:
+          type: string
+          nullable: true
+        url:
+          type: string
+          nullable: true
+    Settings:
+      type: object
+      properties:
+        displayName:
+          type: string
+        avatarRef:
+          type: string
+        preferredLanguage:
+          type: string
+        preferredDifficulty:
+          type: string
+        audioVolume:
+          type: integer
+          minimum: 0
+          maximum: 100
+        muted:
+          type: boolean
+        captions:
+          type: boolean
+        reducedMotion:
+          type: boolean
+        highContrast:
+          type: boolean
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - displayName
+      additionalProperties: false
