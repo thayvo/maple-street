@@ -155,6 +155,13 @@ function App() {
             </span>
           )}
         </div>
+        {stage < 6 && (
+          <small className="detail">
+            {stage === 4
+              ? "Quay qua cửa nhà xanh để vào bếp."
+              : tasks[stage][1]}
+          </small>
+        )}
         {stage === 6 && (
           <button
             onClick={() => {

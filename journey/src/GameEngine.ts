@@ -28,7 +28,7 @@ export interface Bridge {
   ) => void;
 }
 export function start(canvas: HTMLCanvasElement, events: Bridge) {
-  const engine = new Engine(canvas, true, { stencil: true });
+  const engine = new Engine(canvas, false, { stencil: false });
   if (engine.webGLVersion < 2) {
     engine.dispose();
     throw Error("Cần hỗ trợ WebGL2");
@@ -48,6 +48,7 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
   const world = new World(scene);
   home(world);
   street(world);
+  world.batchScenery();
   const hero = human(world, 0, -1, "ffb432", "452835", "efa776"),
     dog = puppy(world);
   const player = new CharacterController(world),
@@ -99,14 +100,18 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
     world.targets.get("Milo")!.set(dp.x, 0.61, dp.z);
   }
   function draw() {
-    if (!events.paused) {
+    if (events.paused) {
+      player.keys.clear();
+      return;
+    }
+    {
       let dt = Math.min(0.12, engine.getDeltaTime() / 1000);
       while (dt > 0) {
         const tick = Math.min(dt, 1 / 60);
         step(tick);
         dt -= tick;
       }
-    } else player.keys.clear();
+    }
     hero.p.setEnabled(cam.follow(p));
     rope.setEnabled(events.stage > 0 && events.stage < 6);
     if (rope.isEnabled())

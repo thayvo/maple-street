@@ -84,6 +84,7 @@ export function home(w: World) {
   box("387d80", 3.2, 1.03, 2.68, 1.2, 0.044, 0.04);
   w.mark("Mug", post("ee785d", 3.99, 1.24, 1.6, 0.25, 0.31));
   const bowl = post("2478c9", 2, 0.131, 1.85, 0.65, 0.25, undefined, 0.82);
-  post("a2e4f5", 2, 0.26, 1.85, 0.69, 0.014);
+  const water = post("a2e4f5", 2, 0.26, 1.85, 0.69, 0.014);
   w.mark("Bowl", bowl);
+  water.metadata = bowl.metadata;
 }

@@ -111,6 +111,26 @@ export class World {
       z,
       p,
     );
+  // Merge only unparented scenery. Pickable roots and articulated models stay separate.
+  batchScenery() {
+    const groups = new Map<string, Mesh[]>();
+    for (const m of this.scene.meshes) {
+      if (!(m instanceof Mesh) || m.parent || m.metadata || !m.material)
+        continue;
+      const key = [
+        m.material.uniqueId,
+        Math.floor(m.position.x / 10),
+        Math.floor(m.position.z / 10),
+      ].join("/");
+      const meshes = groups.get(key) ?? [];
+      meshes.push(m);
+      groups.set(key, meshes);
+    }
+    for (const meshes of groups.values()) {
+      if (meshes.length > 1) Mesh.MergeMeshes(meshes, true, true);
+    }
+    for (const mesh of this.scene.meshes) mesh.freezeWorldMatrix();
+  }
   mark(name: Target, n: TransformNode, y = 0) {
     n.metadata = {
       name,
@@ -131,9 +151,20 @@ export class World {
   }
   canReach(a: Point, b: Point) {
     if (distance(a, b) > 2.45) return false;
-    for (let i = 1; i < 15; i++) {
+    for (let i = 1; i < 16; i++) {
       const t = i / 16;
-      if (this.blocked(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, 0, 1.25))
+      const x = a.x + (b.x - a.x) * t,
+        z = a.z + (b.z - a.z) * t;
+      // A solid target can be selected on its own face, never through another wall.
+      if (
+        this.solids.some(
+          (s) =>
+            s.h > 1.25 &&
+            Math.abs(s.x - x) < s.w / 2 &&
+            Math.abs(s.z - z) < s.d / 2 &&
+            !(Math.abs(s.x - b.x) < s.w / 2 && Math.abs(s.z - b.z) < s.d / 2),
+        )
+      )
         return false;
     }
     return true;
