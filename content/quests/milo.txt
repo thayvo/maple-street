@@ -1,0 +1,9 @@
+0|meet-milo|meet
+0|find-leash|leash
+1|walk-outside|
+1|find-moss|moss
+2|request-water|mia
+3|introduce-milo|sam
+4|return-home|
+5|find-bowl|bowl
+5|give-water|

@@ -1,0 +1,5 @@
+pickup truck|windshield|delivery|fuel consumption|freight|How would you describe the view through the windshield?
+moss|rock|moss|green space|green|Why does this rock stay damp?
+plastic bottle|trash can|cleanup|recycling|waste|What material is the bottle made of?
+faucet|sink|kitchen|water|water|How would you describe a leaking faucet?
+sidewalk|crosswalk|crossing|traffic|walking|What makes this sidewalk easy to use?
