@@ -19,3 +19,13 @@ for end in [4999,5000,5001,5029,10000]:
         cursor=page["nextCursor"]
     assert len(ids)==end,len(ids)
     print("PASS",end,flush=True)
+# Measure warm serial bootstrap on the same 10k account. No audio or card list in payload.
+import time,json,statistics
+times=[]
+for i in range(21):
+    t=time.perf_counter()
+    result=a("v1/bootstrap")
+    if i:times.append((time.perf_counter()-t)*1000)
+size=len(json.dumps(result,separators=(",",":")).encode())
+assert size<5000 and "items" not in result
+print("bootstrap 10k, 20 serial warm GET, median_ms=%.2f p95_ms=%.2f compact_bytes=%d"%(statistics.median(times),sorted(times)[18],size))

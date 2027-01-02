@@ -85,6 +85,7 @@ app.Use(async (ctx, next) =>
 });
 Accounts.MapEndpoints(app);
 Progress.Map(app, store);
+Audio.Map(app);
 
 app.MapGet("/api/save", async (HttpContext ctx) =>
 {

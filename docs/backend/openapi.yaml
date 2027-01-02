@@ -835,6 +835,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
       security: []
+  /audio/{audioId}:
+    get:
+      summary: Public audio metadata. No binary response.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Audio'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      parameters:
+      - name: audioId
+        in: path
+        required: true
+        schema:
+          type: string
   /bootstrap:
     get:
       summary: Signed-in snapshot. Guest or expired session returns 401.
@@ -1392,6 +1416,41 @@ components:
       - eventId
       - previewId
       - confirm
+    Audio:
+      type: object
+      properties:
+        audioId:
+          type: string
+        assetVersion:
+          type: string
+        filePath:
+          type: string
+        checksum:
+          type: string
+        availability:
+          type: string
+        language:
+          type: string
+        duration:
+          type: number
+        speakerId:
+          type: string
+          nullable: true
+        accent:
+          type: string
+          nullable: true
+        vocabularyId:
+          type: string
+          nullable: true
+        sentenceId:
+          type: string
+          nullable: true
+        dialogueId:
+          type: string
+          nullable: true
+        url:
+          type: string
+          nullable: true
     Settings:
       type: object
       properties:

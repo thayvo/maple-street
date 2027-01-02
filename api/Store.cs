@@ -66,7 +66,25 @@ sealed class Store(MySqlConnection db, MySqlTransaction? tx = null, string playe
             {
                 if (await s.One("SELECT version FROM schema_migrations WHERE version=@a0", name) != null) continue;
                 using var file = new StreamReader(assembly.GetManifestResourceStream(name)!);
-                await s.Run(await file.ReadToEndAsync());
+                var sql = await file.ReadToEndAsync();
+                if (name.EndsWith(".006.sql", StringComparison.Ordinal))
+                {
+                    // MySQL DDL commits separately. Verify definitions when resuming a partial run.
+                    foreach (var ddl in sql.Split(';',StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        var definition = System.Text.RegularExpressions.Regex.Match(ddl,
+                            @"^CREATE INDEX (\w+) ON (\w+)\(([a-zA-Z,]+)\)$");
+                        Check(definition.Success,"index statement");
+                        var existing = await s.One("""
+                            SELECT GROUP_CONCAT(column_name ORDER BY seq_in_index)
+                            FROM information_schema.statistics
+                            WHERE table_schema=DATABASE() AND table_name=@a0 AND index_name=@a1
+                            """,definition.Groups[2].Value,definition.Groups[1].Value);
+                        if (existing==null) await s.Run(ddl);
+                        else Check(existing==definition.Groups[3].Value,"index drift");
+                    }
+                }
+                else await s.Run(sql);
                 await s.Run("INSERT INTO schema_migrations VALUES(@a0,@now)", name);
             }
         }

@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - "api/**"
+      - "tools/backend*"
+      - "docs/backend/openapi.yaml"
+      - "voice/**"
       - "tests/backend/**"
       - ".github/workflows/backend-integration.yml"
       - "compose.yaml"
@@ -34,6 +37,7 @@ jobs:
           test "$(git -C approved-content rev-parse HEAD)" = "$(node -p "require('./tools/backend-content.json').sourceCommit")"
           node tools/backend-registry.mjs "$PWD/approved-content" --check
           node tests/backend/shared.ts "$PWD/approved-content"
+          python3 tools/backend-audio.py --check
           python3 -m pip install openapi-spec-validator
           python3 -m openapi_spec_validator docs/backend/openapi.yaml
       - name: Disposable Compose integration
@@ -50,3 +54,44 @@ jobs:
           python3 tests/backend/rewards.py
           python3 tests/backend/phase7.py
           python3 tests/backend/phase8.py
+          python3 tests/backend/phase9.py --static
+  persistence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: d3948e475db063844b958116d11d13e4043f8dd6
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Upgrade, rollback, backup restore and synthetic volume
+        run: |
+          set -euo pipefail
+          dotnet build api
+          dotnet build baseline/api
+          export BASELINE_DLL="$PWD/baseline/api/bin/Debug/net10.0/api.dll"
+          export MYSQL_TEST_PORT=3388
+          export MYSQL_ROOT_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$MYSQL_ROOT_PASSWORD"
+          export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"
+          export ConnectionStrings__Maple="Server=127.0.0.1;Port=3388;User ID=root;Password=$MYSQL_ROOT_PASSWORD"
+          cid=$(docker run -d --tmpfs /var/lib/mysql -p 127.0.0.1:3388:3306 -e MYSQL_ROOT_PASSWORD -e MYSQL_ROOT_HOST=% mysql:8.4)
+          trap 'if [[ -n ${pid:-} ]]; then kill "$pid" || true; fi; docker stop "$cid" >/dev/null' EXIT
+          for i in {1..90}; do
+            mysql -h127.0.0.1 -P3388 -uroot -e 'SELECT 1' 2>/dev/null && break
+            sleep 1
+          done
+          bash tests/backend/migration.sh
+          mysql -h127.0.0.1 -P3388 -uroot -e 'CREATE DATABASE volume_test'
+          sh tests/backend/fixture.sh >"$RUNNER_TEMP/fixture.log"
+          export ConnectionStrings__Maple="$ConnectionStrings__Maple;Database=volume_test"
+          ASPNETCORE_URLS=http://127.0.0.1:8080 dotnet "$(tail -1 "$RUNNER_TEMP/fixture.log")" >"$RUNNER_TEMP/api.log" 2>&1 &
+          pid=$!
+          curl --retry 20 --retry-delay 2 --retry-all-errors -fsS http://127.0.0.1:8080/api/me
+          python3 tests/backend/volume.py
