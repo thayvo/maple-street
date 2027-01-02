@@ -61,7 +61,9 @@ export function household(w: World, hero: TransformNode, initial?: Household) {
     if (change.open !== undefined) {
       if (
         [player, dog].some(
-          (v) => Math.abs(v.x) < 1.54 && v.z > 3.51 && v.z < 6.46,
+          (v) =>
+            (Math.abs(v.x) < 1.54 && Math.abs(v.z - 4) < 0.48) ||
+            (Math.abs(v.x + 1.03) < 0.44 && v.z > 3.5 && v.z < 6.46),
         ) ||
         (player.z - 4) * (dog.z - 4) < 0
       )

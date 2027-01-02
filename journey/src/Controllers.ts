@@ -1,3 +1,6 @@
+import { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
+import { Color3 } from "@babylonjs/core/Maths/math.color";
+import "@babylonjs/core/Rendering/outlineRenderer";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
 import type { World, Target } from "./World";
@@ -5,6 +8,8 @@ import { distance } from "./World";
 import type { Node } from "@babylonjs/core/node";
 import "@babylonjs/core/Culling/ray";
 export class CameraController {
+  sensitivity = 1;
+  private arm = 5;
   zoom = 3.36;
   yaw = 0;
   pitch = 0.31;
@@ -16,8 +21,11 @@ export class CameraController {
     this.camera.fov = 1.13;
   }
   rotate(dx: number, dy: number) {
-    this.yaw += dx * 0.005;
-    this.pitch = Math.min(1.18, Math.max(-0.88, this.pitch + dy * 0.004));
+    this.yaw += dx * 0.005 * this.sensitivity;
+    this.pitch = Math.min(
+      1.18,
+      Math.max(-0.88, this.pitch + dy * 0.004 * this.sensitivity),
+    );
   }
   follow(p: Vector3) {
     const at = p.add(new Vector3(0, this.first ? 1.54 : 1.06, 0));
@@ -34,6 +42,12 @@ export class CameraController {
           break;
         length = t;
       }
+    const engine = this.world.scene.getEngine();
+    this.camera.fov =
+      engine.getRenderWidth() < engine.getRenderHeight() ? 1.34 : 1.07;
+    const factor = 1 - Math.exp(-Math.min(100, engine.getDeltaTime()) * 0.012);
+    this.arm = Math.min(length, this.arm + (length - this.arm) * factor);
+    length = this.arm;
     this.camera.position.copyFrom(at.subtract(ahead.scale(length)));
     this.camera.setTarget(at.add(ahead));
     return length > 0.64;
@@ -65,6 +79,22 @@ export class InteractionSystem {
     while (node && !node.metadata?.name) node = node.parent;
     const name: Target | undefined = node?.metadata?.name;
     if (name && this.w.canReach(player, this.w.targets.get(name)!)) return name;
+  }
+  private selected?: Target;
+  highlight(name?: Target) {
+    if (name === this.selected) return;
+    for (const key of [this.selected, name]) {
+      const root = key && this.w.roots.get(key);
+      if (!root) continue;
+      const parts = root.getChildMeshes();
+      if (root instanceof AbstractMesh) parts.push(root);
+      for (const mesh of parts) {
+        mesh.renderOverlay = key === name;
+        mesh.overlayColor = new Color3(1, 0.74, 0.16);
+        mesh.overlayAlpha = 0.21;
+      }
+    }
+    this.selected = name;
   }
   near(p: Vector3, goal: string) {
     const list = [...this.w.targets].filter(([, v]) => this.w.canReach(p, v));

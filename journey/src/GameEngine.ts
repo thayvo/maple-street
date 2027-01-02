@@ -1,3 +1,4 @@
+import { monitor } from "./Performance";
 import { household, initialHouse, type Household } from "./Household";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
@@ -24,6 +25,7 @@ export interface Bridge {
   checkpoint: (pose: Pose) => void;
   stage: number;
   paused: boolean;
+  report: (v: string) => void;
   interact: (name: Target) => void;
   returnHome: () => void;
   status: (
@@ -34,6 +36,7 @@ export interface Bridge {
   ) => void;
 }
 export function start(canvas: HTMLCanvasElement, events: Bridge) {
+  const started = performance.now();
   const engine = new Engine(canvas, false, { stencil: false });
   if (engine.webGLVersion < 2) {
     engine.dispose();
@@ -164,9 +167,16 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
     dog.animate(dt, time, motion?.speed ?? 0, drink);
     world.targets.get("Milo")!.set(dp.x, 0.61, dp.z);
   }
+  const perf = monitor(scene, started, events.report);
+  perf.quality(innerWidth < 800 ? "Low" : "High");
+  let hovered: Target | undefined,
+    point: { x: number; y: number } | undefined,
+    lastPick = 0;
+  for (const m of hero.p.getChildMeshes()) m.isPickable = false;
   function draw() {
     if (events.paused) {
       player.keys.clear();
+      perf.resume();
       return;
     }
     {
@@ -199,6 +209,21 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
         ? "Sink"
         : (ids.miloSteps[events.stage] as Target | undefined);
     near = interaction.near(p, goal ?? "");
+    if (performance.now() - lastPick > 125) {
+      const cursor = point ?? {
+        x: canvas.clientWidth / 2,
+        y: canvas.clientHeight / 2,
+      };
+      hovered = interaction.pick(cursor.x, cursor.y, p);
+      lastPick = performance.now();
+    }
+    if (
+      hovered &&
+      near !== goal &&
+      world.canReach(p, world.targets.get(hovered)!)
+    )
+      near = hovered;
+    interaction.highlight(near);
     const inside = inHouse(p);
     const waypoint =
       goal &&
@@ -246,7 +271,15 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
   window.addEventListener(
     "keydown",
     (e) => {
-      if (events.paused || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (
+        (e.target instanceof HTMLElement &&
+          e.target.matches("input,textarea,select,[contenteditable=true]")) ||
+        events.paused ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.metaKey
+      )
+        return;
       const k = e.key.toLowerCase();
       if (!e.repeat && k === "e") use();
       if (!e.repeat && k === "v") cam.first = !cam.first;
@@ -272,6 +305,10 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
   canvas.addEventListener(
     "pointermove",
     (e) => {
+      point =
+        drag || e.pointerType === "touch"
+          ? undefined
+          : { x: e.offsetX, y: e.offsetY };
       if (!drag || drag.id !== e.pointerId) return;
       const dx = e.clientX - drag.x,
         dy = e.clientY - drag.y;
@@ -301,10 +338,26 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
     },
     options,
   );
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      if (!events.paused)
+        cam.zoom = Math.max(1, Math.min(5, cam.zoom + e.deltaY * 0.003));
+    },
+    options,
+  );
+  canvas.addEventListener("pointerleave", () => (point = undefined), options);
   engine.runRenderLoop(draw);
   return {
     use,
     snapshot,
+    quality: perf.quality,
+    view: cam,
+    resources: () => ({
+      meshes: scene.meshes.length,
+      materials: scene.materials.length,
+      textures: scene.textures.length,
+    }),
     change: (change: Partial<Household>) => {
       const ok = house.set(change, p, dp);
       if (ok) checkpoint();
@@ -334,6 +387,7 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
     dispose() {
       ac.abort();
       engine.stopRenderLoop();
+      perf.dispose();
       scene.dispose();
       engine.dispose();
     },

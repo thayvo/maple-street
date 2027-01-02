@@ -19,6 +19,9 @@ function App() {
   const game = useRef<ReturnType<typeof start> | null>(null);
   const [initial] = useState(restore);
   const [save, setSave] = useState(initial.save);
+  const [quality, setQuality] = useState(innerWidth < 800 ? "Low" : "High");
+  const [stats, report] = useState("");
+  const [compact, hide] = useState(false);
   const [panel, setPanel] = useState<Target>();
   const [feedback, setFeedback] = useState("");
   const [warn, setWarn] = useState(initial.notice);
@@ -34,6 +37,7 @@ function App() {
     pose: save.pose,
     checkpoint: (pose: Pose) => persist(pose),
     paused: false,
+    report,
     interact: () => {},
     returnHome: () => {},
     status: (near, inside, meters, angle) => {
@@ -191,7 +195,7 @@ function App() {
     <>
       <canvas ref={canvas} aria-label="Maple Street 3D" />
       {loading && <aside>{loading}</aside>}
-      <header>
+      <header hidden={compact}>
         <b>🍁 Maple Street</b>
         <select
           aria-label="Chế độ học"
@@ -206,7 +210,7 @@ function App() {
         </select>
         <span>{hud.inside ? "Nhà riêng" : "Khu phố"}</span>
       </header>
-      <section aria-live="polite">
+      <section hidden={compact} aria-live="polite">
         <div>
           <b>Đi cùng Milo</b>
           <strong>{stage}/6</strong>
@@ -260,7 +264,61 @@ function App() {
           </button>
         )}
       </section>
-      <footer>
+      {!panel && (
+        <details className="settings">
+          <summary>⚙ Tùy chỉnh</summary>
+          <label>
+            Chất lượng{" "}
+            <select
+              value={quality}
+              onChange={(e) => {
+                setQuality(e.target.value);
+                game.current?.quality(
+                  e.target.value as "Low" | "Medium" | "High",
+                );
+              }}
+            >
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+            </select>
+          </label>
+          <label>
+            Độ nhạy{" "}
+            <input
+              type="range"
+              min=".3"
+              max="2.5"
+              step=".1"
+              defaultValue={game.current?.view.sensitivity ?? 1}
+              onChange={(e) => {
+                if (game.current)
+                  game.current.view.sensitivity = +e.target.value;
+              }}
+            />
+          </label>
+          <label>
+            Khoảng cách{" "}
+            <input
+              type="range"
+              min="1"
+              max="5"
+              step=".1"
+              defaultValue={
+                game.current?.view.zoom ?? save.pose?.camera.zoom ?? 3.36
+              }
+              onChange={(e) => {
+                if (game.current) game.current.view.zoom = +e.target.value;
+              }}
+            />
+          </label>
+          <button onClick={() => hide(!compact)}>
+            {compact ? "Hiện HUD" : "Ẩn HUD"}
+          </button>
+          <output>{stats}</output>
+        </details>
+      )}
+      <footer hidden={compact}>
         <span>
           WASD · Di chuyển　 Shift · Chạy　 Kéo để nhìn　 E · Tương tác
         </span>
@@ -271,7 +329,7 @@ function App() {
           E　{label(hud.near)}
         </button>
       )}
-      <nav>
+      <nav hidden={compact && innerWidth > 800}>
         {["w", "a", "s", "d"].map((k, i) => (
           <button
             key={k}
