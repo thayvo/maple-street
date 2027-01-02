@@ -49,3 +49,4 @@ jobs:
           sh account-smoke.sh
           python3 tests/backend/rewards.py
           python3 tests/backend/phase7.py
+          python3 tests/backend/phase8.py

@@ -99,7 +99,7 @@ static partial class Progress
     {
         bool correct = status.StartsWith("correct-");
         if (!correct && status != "incorrect") return 0;
-        bool due = await Intervals.Record(s,q!,word,sense,status,hint,Days,Algorithm);
+        bool due = await Intervals.Record(s, q!, word, sense, status, hint, Days, Algorithm);
         if (word != null)
         {
             bool assisted = status == "correct-after-hint";

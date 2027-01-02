@@ -21,28 +21,28 @@ static class Intervals
 
     public static async Task<bool> Record(Store s, string q, string? word, string sense, string status, int hint, int[] days, string algorithm)
     {
-        bool wrong = status=="incorrect", independent=status=="correct-independently", assisted=status=="correct-after-hint";
-        var retry = (await s.Rows("SELECT * FROM question_reviews WHERE player=@p AND questionId=@a0",q)).FirstOrDefault();
+        bool wrong = status == "incorrect", independent = status == "correct-independently", assisted = status == "correct-after-hint";
+        var retry = (await s.Rows("SELECT * FROM question_reviews WHERE player=@p AND questionId=@a0", q)).FirstOrDefault();
         bool pending = Convert.ToBoolean(retry?["needsImmediateRetry"]);
         bool due = false;
         DateTime? promotion = (DateTime?)retry?["lastPromotionAt"];
-        if (word!=null)
+        if (word != null)
         {
             var row = (await s.Rows("""
                 SELECT masteryLevel,incorrectCount,nextReviewAt,status FROM vocabulary_progress
                 WHERE player=@p AND vocabularyId=@a0 AND senseId=@a1
-                """, word,sense))[0];
+                """, word, sense))[0];
             var card = new Card((int)row["masteryLevel"]!, (int)row["incorrectCount"]!, (DateTime?)row["nextReviewAt"],
-                promotion,pending,(string)row["status"]!);
+                promotion, pending, (string)row["status"]!);
             due = card.Due <= s.Now && !pending;
-            var next = Next(card,s.Now,status,hint,days);
+            var next = Next(card, s.Now, status, hint, days);
             promotion = next.Promotion;
             await s.Run("""
                 UPDATE vocabulary_progress SET lastReviewedAt=@now,nextReviewAt=@a2,algorithmVersion=@a3,
                 correctCount=correctCount+@a4,incorrectCount=@a5,consecutiveCorrect=IF(@a6,consecutiveCorrect+1,0),
                 independentCorrectCount=independentCorrectCount+@a6,assistedCorrectCount=assistedCorrectCount+@a7,
                 masteryLevel=@a8,status=@a9 WHERE player=@p AND vocabularyId=@a0 AND senseId=@a1
-                """,word,sense,next.Due,algorithm,wrong?0:1,next.Errors,independent?1:0,assisted?1:0,next.Level,next.State);
+                """, word, sense, next.Due, algorithm, wrong ? 0 : 1, next.Errors, independent ? 1 : 0, assisted ? 1 : 0, next.Level, next.State);
         }
         await s.Run("""
             INSERT INTO question_reviews(player,questionId,vocabularyId,senseId,needsImmediateRetry,lastAttemptAt,
@@ -50,7 +50,7 @@ static class Intervals
             ON DUPLICATE KEY UPDATE needsImmediateRetry=@a3,lastAttemptAt=@now,
             lastIndependentSuccessAt=COALESCE(@a4,lastIndependentSuccessAt),lastPromotionAt=@a5,
             resolvedAt=IF(@a3,NULL,COALESCE(@a6,resolvedAt))
-            """,q,word,sense,wrong||pending&&!independent,independent?s.Now:null,promotion,pending&&independent?s.Now:null);
+            """, q, word, sense, wrong || pending && !independent, independent ? s.Now : null, promotion, pending && independent ? s.Now : null);
         return due;
     }
 }

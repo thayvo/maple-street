@@ -217,6 +217,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+    put:
+      summary: Replace preferences using current version
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Settings'
+      parameters:
+      - name: X-Maple-Player
+        in: header
+        required: true
+        schema:
+          type: string
   /worlds/maple/state:
     get:
       summary: Resolve spawn and pose
@@ -807,6 +835,91 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
       security: []
+  /bootstrap:
+    get:
+      summary: Signed-in snapshot. Guest or expired session returns 401.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contentVersion:
+                    type: string
+                  registryVersion:
+                    type: string
+                  profile:
+                    $ref: '#/components/schemas/Profile'
+                  world:
+                    $ref: '#/components/schemas/World'
+                  saveVersion:
+                    type: integer
+                    minimum: 0
+                  milo:
+                    type: object
+                    additionalProperties: true
+                  daily:
+                    $ref: '#/components/schemas/Quest'
+                  weekly:
+                    $ref: '#/components/schemas/Quest'
+                  monthly:
+                    $ref: '#/components/schemas/Quest'
+                  reviewDueCount:
+                    type: integer
+                    minimum: 0
+                  immediateRetryCount:
+                    type: integer
+                    minimum: 0
+                  lastSyncAt:
+                    type: string
+                    format: date-time
+                    nullable: true
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /learning/analytics:
+    get:
+      summary: Private activity range by local calendar day plus current totals
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          description: Validation, authentication, conflict or rate limit. Body may
+            be empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: period
+        in: query
+        schema:
+          type: string
+          enum:
+          - day
+          - week
+          - month
 components:
   securitySchemes:
     cookie:
@@ -849,6 +962,36 @@ components:
           type: string
         passwordRecoveryEnabled:
           type: boolean
+        settings:
+          $ref: '#/components/schemas/Settings'
+        level:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+        totalXp:
+          type: integer
+          minimum: 0
+        currentXp:
+          type: integer
+          minimum: 0
+        nextLevelRequirement:
+          type: integer
+          minimum: 0
+        learningStreak:
+          type: integer
+          minimum: 0
+        totalStudyDays:
+          type: integer
+          minimum: 0
+        completedQuests:
+          type: integer
+          minimum: 0
+        vocabularyMastered:
+          type: integer
+          minimum: 0
+        currentDistrict:
+          type: string
     Action:
       type: object
       properties:
@@ -1249,3 +1392,32 @@ components:
       - eventId
       - previewId
       - confirm
+    Settings:
+      type: object
+      properties:
+        displayName:
+          type: string
+        avatarRef:
+          type: string
+        preferredLanguage:
+          type: string
+        preferredDifficulty:
+          type: string
+        audioVolume:
+          type: integer
+          minimum: 0
+          maximum: 100
+        muted:
+          type: boolean
+        captions:
+          type: boolean
+        reducedMotion:
+          type: boolean
+        highContrast:
+          type: boolean
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - displayName
+      additionalProperties: false

@@ -1,6 +1,6 @@
-record Turn(string QuestionId,string Intent);
-record ContentManifest(string ContentVersion,string SchemaVersion,string RegistryVersion,string SourceCommit,DateTime GeneratedAt,string ApiVersion,string[] CompatibleRegistries,int Words,int Pilot);
-record Registry(HashSet<string> Original, HashSet<string> Pilot, Dictionary<string, string[][]> Keys, Dictionary<string,Turn[]> Turns, Dictionary<string,string> Topics, ContentManifest Manifest)
+record Turn(string QuestionId, string Intent);
+record ContentManifest(string ContentVersion, string SchemaVersion, string RegistryVersion, string SourceCommit, DateTime GeneratedAt, string ApiVersion, string[] CompatibleRegistries, int Words, int Pilot);
+record Registry(HashSet<string> Original, HashSet<string> Pilot, Dictionary<string, string[][]> Keys, Dictionary<string, Turn[]> Turns, Dictionary<string, string> Topics, ContentManifest Manifest)
 {
     public static readonly Registry Data = Read();
     static Registry Read()

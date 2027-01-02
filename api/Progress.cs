@@ -23,9 +23,14 @@ static partial class Progress
         string Id(HttpContext h) => h.User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         Task<object> With(HttpContext h, Func<Store, Task<object>> action) => Write(source, Id(h), action);
         Configure(app.Configuration);
+        LevelSize = Math.Clamp(app.Configuration.GetValue("Game:XpPerLevel", 100), 1, 100000);
+        for (int i = 0; i < Titles.Length; i++) Titles[i] = app.Configuration["Game:Titles:" + i] ?? Titles[i];
+        api.MapGet("/bootstrap", (HttpContext h, MySqlDataSource _) => With(h, s => Bootstrap(s, h.User.Identity!.Name!)));
+        api.MapGet("/learning/analytics", (HttpContext h, DateOnly? from, DateOnly? to, string? period) => With(h, s => Analytics(s, from, to, period)));
+        api.MapPut("/profile", (HttpContext h, Settings settings) => With(h, s => UpdateProfile(s, settings)));
         app.MapGet("/api/v1/content/manifest", () => Registry.Data.Manifest);
-        api.MapGet("/guest-import/preview", (HttpContext h, MySqlDataSource _) => With(h, s => GuestImport.Handle(s,h,null)));
-        api.MapPost("/guest-import/confirm", (HttpContext h, ConfirmImport request) => With(h, s => GuestImport.Handle(s,h,request)));
+        api.MapGet("/guest-import/preview", (HttpContext h, MySqlDataSource _) => With(h, s => GuestImport.Handle(s, h, null)));
+        api.MapPost("/guest-import/confirm", (HttpContext h, ConfirmImport request) => With(h, s => GuestImport.Handle(s, h, request)));
         foreach (var path in new[] { "inventory", "relationships", "pets", "achievements", "fast-travel", "worlds/maple/progress" })
             api.MapGet("/" + path, (HttpContext h, MySqlDataSource _) => With(h, s => Milestones.Read(s, path)));
         api.MapGet("/learning/statistics", (HttpContext h, MySqlDataSource _) => With(h, async s =>
@@ -37,7 +42,7 @@ static partial class Progress
         api.MapGet("/leaderboards", (HttpContext h, string? period, int? limit, int? offset) => With(h, s => Board(s, period ?? "all", limit ?? 50, offset ?? 0)));
         api.MapPost("/auth/logout-others", (HttpContext h, MySqlDataSource _) => With(h, async s =>
             new { revoked = await s.Run("DELETE FROM account_sessions WHERE player=@p AND id<>@a0", h.User.FindFirstValue("session_id")) }));
-        api.MapGet("/profile", (HttpContext h) => new { playerId = Id(h), username = h.User.Identity!.Name, passwordRecoveryEnabled = false });
+        api.MapGet("/profile", (HttpContext h, MySqlDataSource _) => With(h, async s => await Profile(s, h.User.Identity!.Name!, await Journey.Restore(s))));
         api.MapGet("/worlds/maple/state", (HttpContext h, MySqlDataSource _) => With(h, async s => await Journey.Restore(s)));
         api.MapPut("/worlds/maple/state", (HttpContext h, World w) => With(h, s => Journey.Move(s, w)));
         api.MapGet("/quests/milo", (HttpContext h, MySqlDataSource _) => With(h, async s => await Journey.Milo(s)));
@@ -65,7 +70,7 @@ static partial class Progress
             }
             return output;
         }).RequireRateLimiting("events");
-        foreach (var path in new[] { "vocabulary/progress", "learning/attempts", "learning/mistakes", "reviews/due", "reviews/schedule","reviews/immediate" })
+        foreach (var path in new[] { "vocabulary/progress", "learning/attempts", "learning/mistakes", "reviews/due", "reviews/schedule", "reviews/immediate" })
             api.MapGet("/" + path, (HttpContext h, int? limit, long? cursor) => With(h, s => Page(s, path, limit ?? 50, cursor ?? 0)));
     }
     static async Task<object> Page(Store s, string path, int limit, long cursor)
@@ -80,18 +85,19 @@ static partial class Progress
             "reviews/schedule" => " AND nextReviewAt IS NOT NULL",
             _ => ""
         };
-        string select = table=="learning_attempts" ? "SELECT * FROM learning_attempts" : """
+        string select = table == "learning_attempts" ? "SELECT * FROM learning_attempts" : """
             SELECT v.*,r.questionId,COALESCE(r.needsImmediateRetry,0) needsImmediateRetry,
               r.lastAttemptAt,r.lastIndependentSuccessAt,r.resolvedAt
             FROM vocabulary_progress v LEFT JOIN question_reviews r USING(player,vocabularyId,senseId)
             """;
-        string id = table=="learning_attempts" ? "id":"v.id";
-        if(path=="reviews/immediate"){
-            select="SELECT r.*,v.nextReviewAt,v.masteryLevel,v.consecutiveCorrect,v.incorrectCount,v.assistedCorrectCount,v.algorithmVersion FROM question_reviews r LEFT JOIN vocabulary_progress v USING(player,vocabularyId,senseId)";
-            id="r.id";
+        string id = table == "learning_attempts" ? "id" : "v.id";
+        if (path == "reviews/immediate")
+        {
+            select = "SELECT r.*,v.nextReviewAt,v.masteryLevel,v.consecutiveCorrect,v.incorrectCount,v.assistedCorrectCount,v.algorithmVersion FROM question_reviews r LEFT JOIN vocabulary_progress v USING(player,vocabularyId,senseId)";
+            id = "r.id";
         }
         var items = await s.Rows($"{select} WHERE player=@p AND {id}>@a0 {where} ORDER BY {id} LIMIT @a1", cursor, limit + 1);
-        foreach(var item in items) if(item.ContainsKey("needsImmediateRetry"))item["needsImmediateRetry"]=Convert.ToBoolean(item["needsImmediateRetry"]);
+        foreach (var item in items) if (item.ContainsKey("needsImmediateRetry")) item["needsImmediateRetry"] = Convert.ToBoolean(item["needsImmediateRetry"]);
         object? nextCursor = null;
         if (items.Count > limit) { items.RemoveAt(limit); nextCursor = items[^1]["id"]; }
         foreach (var item in items) item.Remove("player");

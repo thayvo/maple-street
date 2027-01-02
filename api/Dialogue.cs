@@ -23,22 +23,22 @@ static class Dialogue
     internal static string Evaluate(string intent, string text, string[] models)
     {
         if (string.IsNullOrWhiteSpace(text)) return "retry-required";
-        var clauses = Regex.Split(text, @"[.!;]+").Where(x=>!string.IsNullOrWhiteSpace(x)).ToArray();
+        var clauses = Regex.Split(text, @"[.!;]+").Where(x => !string.IsNullOrWhiteSpace(x)).ToArray();
         string last = clauses.LastOrDefault() ?? "";
         var context = clauses.SkipLast(1).Select(Clean).ToArray();
-        bool safe = context.All(c=>Regex.IsMatch(c,Lack) || Regex.IsMatch(c,@"^(?:(?:milo|he|my dog) (?:is|looks) (?:very )?thirsty|hi|hello|excuse me|yes)$"));
+        bool safe = context.All(c => Regex.IsMatch(c, Lack) || Regex.IsMatch(c, @"^(?:(?:milo|he|my dog) (?:is|looks) (?:very )?thirsty|hi|hello|excuse me|yes)$"));
         var phrase = Regex.Replace(Clean(last), @"^(?:yes|yeah|sure|hi|hello|excuse me) ", "");
         var body = Exact(Regex.Replace(phrase, @"\bplease\b", ""));
         bool recognized = intent switch
         {
-            "water" => safe && (Regex.IsMatch(body,Request) || body=="water" && Regex.IsMatch(phrase,@"\bplease\b") ||
-                context.Any(c=>Regex.IsMatch(c,Lack)) && Regex.IsMatch(body,@"^(?:could|would|can) you (?:give|bring|get) (?:him|milo) some$")),
-            "introduce" => safe && Regex.IsMatch(body,Introduction) && !last.Contains('?'),
-            "script" => models.Any(a=>Conversation(a)==Conversation(text)),
+            "water" => safe && (Regex.IsMatch(body, Request) || body == "water" && Regex.IsMatch(phrase, @"\bplease\b") ||
+                context.Any(c => Regex.IsMatch(c, Lack)) && Regex.IsMatch(body, @"^(?:could|would|can) you (?:give|bring|get) (?:him|milo) some$")),
+            "introduce" => safe && Regex.IsMatch(body, Introduction) && !last.Contains('?'),
+            "script" => models.Any(a => Conversation(a) == Conversation(text)),
             _ => false
         };
-        if (recognized) return intent=="water" && Regex.IsMatch(body,@"\bsome waters\b") ? "retry-required" : "correct-independently";
-        return Regex.IsMatch(Clean(text),@"\b(?:not|no|never|instead|without|hate|refuse|cannot)\b|n't\b|^(?:who|what|is this|i read|water is|water pollution)\b")
+        if (recognized) return intent == "water" && Regex.IsMatch(body, @"\bsome waters\b") ? "retry-required" : "correct-independently";
+        return Regex.IsMatch(Clean(text), @"\b(?:not|no|never|instead|without|hate|refuse|cannot)\b|n't\b|^(?:who|what|is this|i read|water is|water pollution)\b")
             ? "retry-required" : "pending-evaluation";
     }
 }

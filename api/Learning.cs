@@ -19,8 +19,8 @@ static partial class Progress
     {
         var manifest = Registry.Data.Manifest;
         Check(e.SchemaVersion == manifest.SchemaVersion && e.ContentVersion == manifest.ContentVersion &&
-            (e.RegistryVersion == null || manifest.CompatibleRegistries.Contains(e.RegistryVersion)), "content update required",409);
-        Check(e.TurnHintLevels == null || e.EventType == "CompleteDialogue" && e.TurnHintLevels.All(n=>n is >=0 and <=5),"turnHintLevels");
+            (e.RegistryVersion == null || manifest.CompatibleRegistries.Contains(e.RegistryVersion)), "content update required", 409);
+        Check(e.TurnHintLevels == null || e.EventType == "CompleteDialogue" && e.TurnHintLevels.All(n => n is >= 0 and <= 5), "turnHintLevels");
         Check(e.HintLevel is >= 0 and <= 5 && (e.Status == null || Statuses.Contains(e.Status)) &&
             e.AttemptNumber is null or > 0 && e.OccurredAt?.Year is null or >= 1000 &&
             (e.OccurredAt == null || e.OccurredAt <= s.Now.AddMinutes(5)), "metadata");
@@ -45,6 +45,7 @@ static partial class Progress
         {
             Check(word != null, "vocabularyId");
             await Touch(s, word!, sense, saved);
+            if (saved) await Milestones.Mark(s, "bookmark", word!);
             return new { result = new { status = saved ? "saved" : "seen", xp = 0 } };
         }
         Check(Valid(e.AttemptId), "attemptId");
@@ -82,7 +83,9 @@ static partial class Progress
             case "CompleteSpeaking":
             case "CompleteWriting":
             case "CompleteReading":
-            case "CompleteListening": case "Dictation": case "Shadowing":
+            case "CompleteListening":
+            case "Dictation":
+            case "Shadowing":
                 practice = true; break;
             default: throw new Rejected(400, "eventType");
         }
@@ -92,11 +95,11 @@ static partial class Progress
         Turn[]? turns = null;
         if (e.EventType == "CompleteDialogue")
         {
-            Registry.Data.Turns.TryGetValue(q!,out turns);
+            Registry.Data.Turns.TryGetValue(q!, out turns);
             if (e.TurnHintLevels != null)
             {
                 Check(e.TurnHintLevels.Length == key!.Length, "turnHintLevels");
-                hint = Math.Max(hint,e.TurnHintLevels.Max());
+                hint = Math.Max(hint, e.TurnHintLevels.Max());
             }
         }
         if (q != null)
@@ -105,44 +108,46 @@ static partial class Progress
                 SELECT MAX(hintLevel) FROM learning_attempts WHERE player=@p
                 AND (questionId=@a0 OR JSON_CONTAINS(@a2,JSON_QUOTE(questionId)))
                 AND sessionId <=> @a1 AND (@a1 IS NOT NULL OR receivedAt>=DATE_SUB(@now,INTERVAL 1 DAY))
-                """, q, e.SessionId, Json(turns?.Select(t=>t.QuestionId)??[]));
+                """, q, e.SessionId, Json(turns?.Select(t => t.QuestionId) ?? []));
             hint = Math.Max(hint, int.Parse(prior ?? "0"));
         }
         string status = "pending-evaluation";
         if (practice) status = "open-response-practiced";
-        else if (hint == 5 && turns==null) status = "model-answer-viewed";
+        else if (hint == 5 && turns == null) status = "model-answer-viewed";
         else if (e.EventType == "ViewHint") status = "retry-required";
-        else if (key != null && answers != null && answers.Length==key.Length)
+        else if (key != null && answers != null && answers.Length == key.Length)
         {
             status = hint == 0 ? "correct-independently" : "correct-after-hint";
-            for (int i=0;i<answers.Length;i++)
+            for (int i = 0; i < answers.Length; i++)
             {
-                if (turns!=null)
+                if (turns != null)
                 {
-                    var decision=Dialogue.Evaluate(turns[i].Intent,answers[i],key[i]);
-                    if (decision!="correct-independently") {status=decision;break;}
+                    var decision = Dialogue.Evaluate(turns[i].Intent, answers[i], key[i]);
+                    if (decision != "correct-independently") { status = decision; break; }
                 }
-                else if (!key[i].Any(a=>Dialogue.Exact(a)==Dialogue.Exact(answers[i])))
+                else if (!key[i].Any(a => Dialogue.Exact(a) == Dialogue.Exact(answers[i])))
                 {
-                    status="incorrect";
+                    status = "incorrect";
                     break;
                 }
             }
         }
-        bool guided = turns!=null && hint==5 && status=="correct-after-hint";
-        if(guided)status="model-answer-viewed";
+        bool guided = turns != null && hint == 5 && status == "correct-after-hint";
+        if (guided) status = "model-answer-viewed";
         await s.Run("""
             INSERT INTO learning_attempts(player,attemptId,eventId,eventType,questionId,vocabularyId,sessionId,hintLevel,reported,status,occurredAt,receivedAt)
             VALUES(@p,@a0,@a1,@a2,@a3,@a4,@a5,@a6,@a7,@a8,@a9,@now)
             """, e.AttemptId, e.EventId, e.EventType, q, word, e.SessionId, hint, e.Status, status, e.OccurredAt?.UtcDateTime);
         await s.Run("INSERT INTO learning_context VALUES(@p,@a0,@a1)", e.EventId, Json(new { e.SchemaVersion, e.ContentVersion, manifest.RegistryVersion, guided, e.TurnHintLevels, e.AttemptNumber, e.WorldId, e.DistrictId, e.SceneId, e.ObjectId, e.NpcId, e.QuestId, e.ExerciseId, e.DialogueId, senseId = sense }));
+        if (status is "incorrect" or "correct-independently" or "correct-after-hint" or "open-response-practiced")
+            await s.Run("INSERT INTO study_days VALUES(@p,@a0) ON DUPLICATE KEY UPDATE studyDate=studyDate", TimeZoneInfo.ConvertTimeFromUtc(s.Now, Zone).Date);
         if (word != null) await Touch(s, word, sense, false);
-        int xp = await Score(s, e, word, sense, q, status,hint);
-        if(guided)return new {result=new {status,xp,storyOnly=true}};
-        if(e.EventType=="ViewModel" && q!=null && Registry.Data.Turns.ContainsKey(q))
-            return new {result=new {status,xp,supportedPhrases=Registry.Data.Keys[q].Select(k=>k[0])}};
-        if (turns!=null && status is "pending-evaluation" or "retry-required")
-            return new { result=new {status,xp,retryOptions=new[]{"rephrase","supported-phrase"}} };
+        int xp = await Score(s, e, word, sense, q, status, hint);
+        if (guided) return new { result = new { status, xp, storyOnly = true } };
+        if (e.EventType == "ViewModel" && q != null && Registry.Data.Turns.ContainsKey(q))
+            return new { result = new { status, xp, supportedPhrases = Registry.Data.Keys[q].Select(k => k[0]) } };
+        if (turns != null && status is "pending-evaluation" or "retry-required")
+            return new { result = new { status, xp, retryOptions = new[] { "rephrase", "supported-phrase" } } };
         return new { result = new { status, xp } };
     });
 

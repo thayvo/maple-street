@@ -8,7 +8,7 @@ def client():
     opener=http.build_opener(http.HTTPCookieProcessor(CookieJar()))
     def call(path,data=None,status=200,**headers):
         body=None if data is None else json.dumps(data).encode()
-        method="GET" if body is None else "PUT" if path.endswith(("/state","save")) else "POST"
+        method="GET" if body is None else "PUT" if path.endswith(("/state","save","/profile")) else "POST"
         req=http.Request("http://127.0.0.1:8080/api/"+path,body,{"Content-Type":"application/json","X-Maple-Player":call.player,**headers},method=method)
         try: r=opener.open(req,timeout=30)
         except HTTPError as err: r=err
