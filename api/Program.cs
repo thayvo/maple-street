@@ -29,6 +29,9 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("events", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "guest",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 300, Window = TimeSpan.FromMinutes(1) }));
     options.AddPolicy("credentials", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 24, Window = TimeSpan.FromMinutes(1) }));
@@ -51,12 +54,15 @@ await using (var db = await store.OpenConnectionAsync())
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseRouting();
+app.UseAuthentication();
 app.UseRateLimiter();
 app.Use(async (ctx, next) =>
 {
     if (ctx.Request.Path.StartsWithSegments("/api"))
     {
         ctx.Response.Headers.CacheControl = "no-store";
+        if (ctx.Request.Path.StartsWithSegments("/api/v1") && ctx.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size)
+            size.MaxRequestBodySize = 256 * 1024;
         if (HttpMethods.IsPost(ctx.Request.Method) || HttpMethods.IsPut(ctx.Request.Method))
         {
             if (!ctx.Request.HasJsonContentType())
@@ -77,9 +83,8 @@ app.Use(async (ctx, next) =>
     }
     await next();
 });
-app.UseAuthentication();
 Accounts.MapEndpoints(app);
-Progress.Map(app,store);
+Progress.Map(app, store);
 
 app.MapGet("/api/save", async (HttpContext ctx) =>
 {
@@ -144,7 +149,9 @@ static string Player(HttpContext ctx)
         token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         ctx.Response.Cookies.Append("maple", token, new CookieOptions
         {
-            HttpOnly = true, Secure = ctx.Request.IsHttps, SameSite = SameSiteMode.Strict,
+            HttpOnly = true,
+            Secure = ctx.Request.IsHttps,
+            SameSite = SameSiteMode.Strict,
             MaxAge = TimeSpan.FromDays(90)
         });
     }

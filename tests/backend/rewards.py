@@ -48,3 +48,10 @@ assert a("v1/auth/logout-others",{})["revoked"]==1
 b("v1/profile",status=401)
 a(events,q,403,Origin="https://untrusted.example")
 print("PASS verified scores, duplicate attempts, hints, reviews, simultaneous claims, 4 boards, session revocation")
+assert len(a("v1/inventory"))==2
+assert len(a("v1/relationships"))==10
+assert a("v1/pets")[0]["watered"]
+assert a("v1/achievements")[0]["targetId"]=="milo-water"
+assert len(a("v1/fast-travel"))==8
+assert any(i["kind"]=="building" for i in a("v1/worlds/maple/progress"))
+print("PASS unlocks, NPC relationships, pet, inventory, achievements, exploration")
