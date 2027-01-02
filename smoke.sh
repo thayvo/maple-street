@@ -39,7 +39,13 @@ grep -q '"word5000"' "$dir/save"
 grep -q '"stage":[[:space:]]*6' "$dir/save"
 cp "$dir/save" "$dir/before"
 
-test "$(notebook 5001 | put)" = 400
+for n in 4999 5001 5029 10000; do
+  test "$(notebook "$n" | put)" = 204
+  read_save
+  test "$(grep -o '"word[0-9]*"' "$dir/save" | wc -l | tr -d ' ')" = "$n"
+done
+cp "$dir/save" "$dir/before"
+test "$(notebook 10001 | put)" = 400
 for invalid in \
   '{"stage":99,"words":[]}' \
   '{"stage":2,"words":null}' \
@@ -52,4 +58,4 @@ done
 read_save
 cmp "$dir/before" "$dir/save"
 test "$(echo '{"stage":0,"words":[]}' | put)" = 204
-echo 'Player progress smoke test passed (5,000 words)'
+echo 'Player progress smoke test passed (10,000 words)'

@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using MySqlConnector;
 
 var builder = WebApplication.CreateBuilder(args);
-// Enough for one escaped 5,000-word notebook and 2,000 mission keys.
+// Enough for one escaped 10,000-word notebook and 2,000 mission keys.
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 3 * 1024 * 1024);
 var connection = builder.Configuration.GetConnectionString("Maple")
     ?? throw new InvalidOperationException("Set ConnectionStrings__Maple");
@@ -46,6 +46,7 @@ await using (var db = await store.OpenConnectionAsync())
         """, db);
     await setup.ExecuteNonQueryAsync();
     await Accounts.Initialize(db);
+    await Store.Migrate(db);
 }
 app.UseDefaultFiles();
 app.UseStaticFiles();
@@ -78,6 +79,7 @@ app.Use(async (ctx, next) =>
 });
 app.UseAuthentication();
 Accounts.MapEndpoints(app);
+Progress.Map(app,store);
 
 app.MapGet("/api/save", async (HttpContext ctx) =>
 {
@@ -90,7 +92,7 @@ app.MapGet("/api/save", async (HttpContext ctx) =>
 app.MapPut("/api/save", async (HttpContext ctx, Save data) =>
 {
     if (WrongProfile(ctx)) return Results.Conflict();
-    var words = Normalize(data.Words, 5_000, 45);
+    var words = Normalize(data.Words, 10_000, 45);
     var completed = Normalize(data.Completed ?? [], 2_000, 100);
     if (data.Stage is < 0 or > 6 || words is null || completed is null)
         return Results.BadRequest();
