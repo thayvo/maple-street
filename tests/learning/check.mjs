@@ -92,7 +92,7 @@ test("strict boundaries", () => {
   for (const f of readdirSync("src/learning").filter((f) => f.endsWith(".ts")))
     assert.doesNotMatch(
       r("src/learning/" + f),
-      /three|babylon|react|document|window|localStorage|fetch\(/i,
+      /(?:from\s*|import\s*\(?\s*)["'](?:three|@?babylon|react)|\b(?:document|window|localStorage)\b|fetch\s*\(/i,
     );
 });
 test("duplicate and dangling IDs rejected", () => {
