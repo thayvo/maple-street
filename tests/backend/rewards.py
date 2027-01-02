@@ -55,3 +55,16 @@ assert a("v1/achievements")[0]["targetId"]=="milo-water"
 assert len(a("v1/fast-travel"))==8
 assert any(i["kind"]=="building" for i in a("v1/worlds/maple/progress"))
 print("PASS unlocks, NPC relationships, pet, inventory, achievements, exploration")
+g=client()
+g("save")
+g("save",dict(stage=6,words=["Moss","unlisted"],completed=["claimed"]),204)
+register(g)
+g.player=g("v1/profile")["playerId"]
+assert g(vocab)["items"]==[]
+preview=g("v1/guest-import/preview")
+assert preview["recognized"]==1
+req=dict(eventId="transfer",previewId=preview["previewId"],confirm=True)
+g("v1/guest-import/confirm",dict(req,confirm=False),409)
+for _ in range(2):assert g("v1/guest-import/confirm",req)["xp"]==0
+assert len(g(vocab)["items"])==1 and g(quest)["currentStage"]==0
+print("PASS explicit guest bookmark transfer, no quest or XP")

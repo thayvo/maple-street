@@ -29,7 +29,7 @@ jobs:
           trap 'docker compose down' EXIT
           docker compose config -q
           docker compose up -d --build --wait
-          curl --retry 20 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:8080/api/me
+          curl --retry 20 --retry-delay 2 --retry-all-errors -fsS http://127.0.0.1:8080/api/me
           sh smoke.sh
           sh account-smoke.sh
           python3 tests/backend/rewards.py

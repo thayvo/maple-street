@@ -24,7 +24,7 @@ check(){
         if curl -fsS http://127.0.0.1:8080/api/me >/dev/null 2>&1; then break; fi
         sleep .5
     done
-    if [[ $mode != empty ]]; then python3 tests/backend/legacy.py "$mode" "$work/accounts"; fi
+    if [[ $mode == empty ]]; then MAPLE_TEST_DATABASE="$schema" python3 tests/backend/edge.py; else python3 tests/backend/legacy.py "$mode" "$work/accounts"; fi
     stop
 }
 sql -e "CREATE DATABASE $name; CREATE DATABASE ${name}_empty; CREATE DATABASE ${name}_copy"

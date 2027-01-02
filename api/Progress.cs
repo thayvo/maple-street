@@ -23,6 +23,8 @@ static partial class Progress
         string Id(HttpContext h) => h.User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         Task<object> With(HttpContext h, Func<Store, Task<object>> action) => Write(source, Id(h), action);
         Configure(app.Configuration);
+        api.MapGet("/guest-import/preview", (HttpContext h, MySqlDataSource _) => With(h, s => GuestImport.Handle(s,h,null)));
+        api.MapPost("/guest-import/confirm", (HttpContext h, ConfirmImport request) => With(h, s => GuestImport.Handle(s,h,request)));
         foreach (var path in new[] { "inventory", "relationships", "pets", "achievements", "fast-travel", "worlds/maple/progress" })
             api.MapGet("/" + path, (HttpContext h, MySqlDataSource _) => With(h, s => Milestones.Read(s, path)));
         api.MapGet("/learning/statistics", (HttpContext h, MySqlDataSource _) => With(h, async s =>
