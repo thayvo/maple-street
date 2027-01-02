@@ -37,7 +37,7 @@ GET /vocabulary/progress?limit=50&cursor=0 returns items and nextCursor.
 
 ## Bàn giao cho nhóm tích hợp
 
-[OpenAPI 3.0.3](openapi.yaml) mô tả 30 thao tác. [Quy trình chạy, migration và kiểm thử](operations.md).
+[OpenAPI 3.0.3](openapi.yaml) mô tả những thao tác hiện hành. [Quy trình chạy, migration và kiểm thử](operations.md).
 Giới hạn v1 là 256 KiB mỗi request. API cũ cho phép 3 MiB, 10.000 từ và 2.000 khóa nhiệm vụ.
 Đăng nhập chỉ trả username. Gọi profile, state và Milo trước, tải các tab khác theo nhu cầu.
 Các GET cá nhân dùng no-store. Danh mục đáp án được nạp một lần trong tiến trình.
@@ -45,7 +45,7 @@ Các GET cá nhân dùng no-store. Danh mục đáp án được nạp một l�
 ### AI 1 · World và Milo
 
 - Hệ tọa độ tham chiếu là PR #20 tại 13667b2. Giữ nguyên số X và Z. Giới hạn mở là -10 < X < 22, -13 < Z < 19 và |Y| < 0,5. Trong nhà khi |X| < 5 và -11 < Z < 4. Bản này chỉ nhận worldId và districtId bằng maple, sceneId bằng home hoặc street.
-- Camera pitch trong ±π/2, yaw và rotation trong ±8π. Backend quản lý vị trí an toàn trước đó, building, companion, spawn và thời gian. Không gửi đối tượng engine. Kiểm tra va chạm mesh ở client vì backend chưa có bản đồ collider. v0 chỉ là ca kiểm thử chuyển đổi cùng hệ trục. Three.js cũ không lưu tọa độ.
+- Camera pitch trong ±π/2, yaw và rotation chuẩn hóa về [0, 2π). Backend quản lý vị trí an toàn trước đó, building, companion, spawn và thời gian. Không gửi đối tượng engine. Kiểm tra va chạm mesh ở client vì backend chưa có bản đồ collider. v0 chỉ là ca kiểm thử chuyển đổi cùng hệ trục. Three.js cũ không lưu tọa độ.
 - Stage 4 ưu tiên vị trí ngoài phố. Nếu cần hãy spawn tại (0,0,7) quay π. Khi qua cửa hãy PUT vị trí trong nhà rồi gửi return-home trước khi reload. Nếu bị ngắt giữa hai thao tác, GET ưu tiên ngoài phố để còn đường hoàn thành. Không gửi lại saveVersion cũ sau 409.
 - Đọc objectives từ GET /quests/milo. Thứ tự được khai báo trong [milo.json](../../api/milo.json). Gửi ID dạng chuỗi. Mỗi hành động cần eventId riêng. Cùng payload dùng lại ID khi mất response. Ví dụ phản hồi rút gọn sau meet-milo là {"currentStage":0,"currentActionId":"find-leash","completedActions":["meet-milo"]}. LegacyUnknown nghĩa là chưa có bằng chứng cho bước con trong save cũ.
 
@@ -64,7 +64,7 @@ Các GET cá nhân dùng no-store. Danh mục đáp án được nạp một l�
 
 ### AI 2 · Bằng chứng học tập
 
-Dùng phiên bản nội dung 1.0.0 và schemaVersion chuỗi "1". Adapter PR #19 cần bổ sung eventType và giữ attemptId ổn định cho mỗi lượt. Mỗi lượt hint có ID khác lượt trả lời. ID không rỗng, tối đa 128 ký tự. occurredAt tùy chọn, tối đa 5 phút trong tương lai. Gửi sessionId mới cho lần luyện độc lập. Hint cao nhất cùng câu và phiên trong 24 giờ được giữ lại. Thiếu sessionId dùng chung nhóm rỗng. Không gửi playerId, XP, transcript hoặc audio.
+Dùng phiên bản nội dung 1.0.0 và schemaVersion chuỗi "1". Adapter PR #19 cần bổ sung eventType và giữ attemptId ổn định cho mỗi lượt. Mỗi lượt hint có ID khác lượt trả lời. ID không rỗng, tối đa 128 ký tự. occurredAt tùy chọn, tối đa 5 phút trong tương lai. Gửi sessionId mới cho lần luyện độc lập. Hint cao nhất trong cùng phiên có ID được giữ lại, kể cả các lượt trong hội thoại. Thiếu sessionId dùng chung nhóm rỗng trong 24 giờ. Không gửi playerId, XP, transcript hoặc audio.
 
 | eventType | Dữ liệu cần có | Phản hồi và điểm mặc định |
 |---|---|---|
@@ -87,11 +87,11 @@ Dùng dia1 làm evidenceId cho request-water. Với nhân viên, dùng dialogueI
 Một hội thoại nhân viên đúng là một nhiệm vụ khu vực. Monthly đếm 5 questionId biểu đồ khác nhau vì charts.js hiện chỉ có 4 nhóm biểu đồ.
 Đây là quy ước tích hợp cần PM và AI 2 xác nhận.
 
-- Chấm 100 câu điền từ pilot và đáp án thay thế theo PR #19 tại 361c31a. Ví dụ vocab.moss, sense.moss.pilot, question.sense.moss.pilot. Tên cũ được trim, viết thường, thay khoảng trắng bằng dấu gạch nối. Từ hoặc sense không có trong catalog bị từ chối. Câu chưa có key và thiếu từ chỉ ghi pending-evaluation. Đáp án tối đa 256 ký tự mỗi trường, tối đa 16 trường. Chỉ lưu metadata, kết quả và digest, không lưu nguyên văn câu trả lời.
+- Chấm 100 câu điền từ pilot và đáp án thay thế theo PR #19 tại 0d10d7c. Ví dụ vocab.moss, sense.moss.pilot, question.sense.moss.pilot. Tên cũ được trim, viết thường, thay khoảng trắng bằng dấu gạch nối. Từ hoặc sense không có trong catalog bị từ chối. Câu chưa có key và thiếu từ chỉ ghi pending-evaluation. Đáp án tối đa 256 ký tự mỗi trường, tối đa 16 trường. Chỉ lưu metadata, kết quả và digest, không lưu nguyên văn câu trả lời.
 - Tạo lại snapshot bằng Node 24 với node tools/backend-registry.mjs /absolute/path/to/reviewed-learning-checkout từ root. Kiểm tra diff, alias, số mục và version trước khi thay thế. Không chỉnh sửa nguồn IELTS.
 - POST /learning/events/batch nhận mảng, mỗi mục có transaction riêng. HTTP 200 của batch vẫn có thể chứa code 400 hoặc 409. Giữ nguyên thứ tự, bỏ khỏi hàng đợi từng mục đã xác nhận. Gửi lại eventId cùng payload chuẩn hóa trả kết quả gốc, kể cả số XP cũ. Không cộng lại số XP này ở client. attemptId cũ với eventId mới trả 409. Cùng ID giữa hai người chơi được cô lập.
 - GET /learning/attempts, /learning/mistakes, /vocabulary/progress, /reviews/due, /reviews/schedule dùng cursor số, limit 1–100. nextCursor null kết thúc. GET /learning/statistics trả attempts, correct, incorrect.
-- Mốc ôn mặc định 1, 3, 7, 14, 30, 60, 90 ngày theo UTC. Biến môi trường Review__Days__0, Review__Days__1... và Review__Version cấu hình lịch. Chính sách tạm intervals-v1 chờ AI 2 xác nhận. Đúng độc lập lần đầu hoặc đến hạn tăng một mức. Đúng sớm giữ ngày cũ, có gợi ý không tăng mức, sai trở về 0 và hẹn mốc đầu. Không tự gán Mastered.
+- Mốc ôn mặc định 1, 3, 7, 14, 30, 60, 90 ngày theo UTC. Biến môi trường Review__Days__0, Review__Days__1... và Review__Version cấu hình lịch. Chính sách tạm intervals-v1 chờ AI 2 xác nhận. Xem quy tắc intervals-v1 và luyện lại ngay ở phần dưới.
 
 ### XP, chu kỳ và phiên
 
@@ -101,3 +101,27 @@ Biến cấu hình XP__Independent, XP__Assisted, XP__Review, XP__Dialogue, XP__
 GET /leaderboards?period=weekly&limit=50&offset=0 chỉ trả username và xp, hỗ trợ daily, weekly, monthly, all. /api/leaderboard cũ vẫn tính số bookmark.
 
 POST /auth/register và /auth/login dùng username và password. POST /auth/password dùng currentPassword, newPassword. POST /auth/logout và /auth/logout-others gửi {}. Các alias xác thực cũ trừ logout-others không yêu cầu X-Maple-Player. GET /auth/me trả username hoặc null. Cookie HttpOnly SameSite Strict, session 14 ngày. Dùng HTTPS và cùng origin. Thay mật khẩu thu hồi phiên khác. Chưa hỗ trợ khôi phục qua email. Giới hạn thông tin xác thực 24 request/IP/phút, sự kiện 300 request/tài khoản/phút.
+
+## Phase 7 · hợp đồng adapter chính thức
+
+[20 cặp request và response ghi từ API thử nghiệm](event-examples.json) · [Fixtures chung](../../tests/backend/shared.json).
+Gửi POST /api/v1/learning/events hoặc mảng cùng cấu trúc tại /batch. AI 1 loại bỏ kind khi chuyển đổi. Trường lạ kể cả kind bị từ chối. Không truyền cả object nội bộ lên API. Tạo eventId và attemptId mới cho mỗi hành động, giữ nguyên cả hai khi retry. Schema và phiên bản nội dung là chuỗi.
+
+| Hành động nội bộ | eventType | Bằng chứng |
+|---|---|---|
+| Xem, lưu | ViewMeaning, SaveVocabulary | vocabularyId, không XP |
+| hint mức 1–4 | ViewHint | questionId, hintLevel, sessionId |
+| hint mức 5 hoặc xem mẫu | ViewModel | questionId, hintLevel 5, sessionId |
+| answer câu đóng | AnswerQuestion hoặc Review | questionId, answer, hintLevel, sessionId |
+| answer từng lượt | AnswerQuestion | questionId của lượt, cùng sessionId, không cấp XP từng lượt |
+| Hội thoại xong | CompleteDialogue | dialogueId, answers đúng thứ tự, turnHintLevels cùng chiều dài nếu có, sessionId |
+| Biểu đồ | CompleteChart | questionId của charts.js và answer |
+| Luyện mở | CompleteSpeaking, CompleteWriting, CompleteReading, CompleteListening, Dictation, Shadowing | attemptId, không cần câu trả lời hoặc audio, không XP |
+
+Trừ xem và lưu, mỗi dòng cần attemptId. Giữ sessionId từ hint đầu đến khi hoàn thành. Server dùng mức cao nhất đã lưu trên từng questionId của dialogue và các mức do adapter gửi. Hội thoại đúng sau gợi ý vẫn theo biểu giá hội thoại 15 XP một lần mỗi tuần. Không cộng thêm XP độc lập. Thiếu bằng chứng hoặc diễn đạt chưa chắc chắn trả pending-evaluation, 0 XP. Phủ định rõ hoặc sai yêu cầu trả retry-required. Chọn rephrase để thử lượt mới hoặc supported-phrase để gửi ViewModel với questionId bằng dialogueId. Hiển thị supportedPhrases rồi nộp câu đúng cùng sessionId và mức 5. Khi storyOnly=true, dùng eventId làm evidenceId cho Milo, không XP. Dictation hiện chỉ ghi luyện tập. Các câu điền từ và dữ liệu số giữ nguyên dấu câu.
+
+AI 1 gửi rotation và cameraYaw hữu hạn theo radian. Server lưu [0,2π), 26 thành 0.8672587713, -26 thành 5.4159265359. Pitch giới hạn ±π/2. Nếu lưu camera thất bại, tiếp tục gửi learning events độc lập.
+
+GET /reviews/immediate dùng cursor riêng, chỉ trả lỗi chưa sửa. GET /reviews/due dùng nextReviewAt. Sai đặt needsImmediateRetry ngay, giảm mức về 0 và đặt lịch dài hạn sau 1 ngày. Đúng độc lập xóa lỗi, tăng mức khi đến hạn hoặc đang cần ôn, tối đa một lần trong ngày trượt 24 giờ. Chỉ số khoảng ôn bằng mức trừ 1 và trừ thêm một bậc mỗi hai lỗi, tối đa hai bậc phạt. Đúng có gợi ý đặt lại chuỗi và hẹn sau 1/(1+hintLevel) ngày. Mẫu không tăng mastery. lastIndependentSuccessAt lưu lần đúng độc lập gần nhất. Ngày ôn dài hạn tách khỏi due tức thời của ReviewEngine tại 0d10d7c. Fixtures kiểm tra quy đổi hai đồng hồ này, không khẳng định mọi hành vi ngoài fixture đã đồng nhất.
+
+GET /content/manifest công khai metadata. Phiên bản 1 và 2 của registry cùng bộ ID và contentVersion 1.0.0. Replay cũ không có registryVersion vẫn được nhận. Phiên bản lạ trả 409 content update required. Giữ nguyên hàng đợi, lấy manifest, chờ ánh xạ đã duyệt, không tự đổi nhãn dữ liệu. Event đã xử lý trả biên nhận trước kiểm tra phiên bản. Khi nâng cấp, pin commit AI 2 trong tools/backend-content.json và CI, đặt generatedAt cố định cho lần phát hành, kiểm tra diff ID và fixtures, cập nhật compatibleRegistries chỉ khi tương thích. Dùng node tools/backend-registry.mjs /absolute/checkout --check để kiểm tra drift. CI so sánh toàn bộ snapshot, không yêu cầu số lượng mục cố định.

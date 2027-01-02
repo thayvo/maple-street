@@ -21,6 +21,21 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: dotnet build api && dotnet run --project tests/backend/unit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/checkout@v4
+        with:
+          ref: 0d10d7c0020ac8f7141078e15ac85e80b40de3a2
+          path: approved-content
+          persist-credentials: false
+      - name: Compare release metadata and shared fixtures
+        run: |
+          test "$(git -C approved-content rev-parse HEAD)" = "$(node -p "require('./tools/backend-content.json').sourceCommit")"
+          node tools/backend-registry.mjs "$PWD/approved-content" --check
+          node tests/backend/shared.ts "$PWD/approved-content"
+          python3 -m pip install openapi-spec-validator
+          python3 -m openapi_spec_validator docs/backend/openapi.yaml
       - name: Disposable Compose integration
         run: |
           set -eu
@@ -33,3 +48,4 @@ jobs:
           sh smoke.sh
           sh account-smoke.sh
           python3 tests/backend/rewards.py
+          python3 tests/backend/phase7.py

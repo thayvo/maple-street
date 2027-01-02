@@ -72,7 +72,8 @@ static class Journey
         {
             Check(await s.One("""
                 SELECT 1 FROM learning_attempts WHERE player=@p AND eventId=@a0 AND questionId=@a1
-                AND eventType='CompleteDialogue' AND status LIKE 'correct-%'
+                AND eventType='CompleteDialogue' AND (status LIKE 'correct-%' OR EXISTS(
+                    SELECT 1 FROM learning_context WHERE player=@p AND eventId=@a0 AND metadata->>'$.guided'='true'))
                 """, a.EvidenceId, dialogue) != null, "dialogue required", 409);
         }
         await s.Run("""
@@ -82,6 +83,13 @@ static class Journey
         await Milestones.Act(s, a.ActionId, a.TargetId);
         return await Milo(s);
     });
+    internal static double Angle(double radians)
+    {
+        Check(double.IsFinite(radians),"finite angle required");
+        double a = radians % Math.Tau;
+        if (a < 0) a += Math.Tau;
+        return a == Math.Tau || a == 0 ? 0 : a;
+    }
     static bool Inside(double x, double z) => Math.Abs(x) < 5 && z is > -11 and < 4;
     static bool ValidPoint(Point p) => p.WorldVersion == 1 && p.DistrictId == "maple" && p.PositionX is > -10 and < 22 &&
         p.PositionZ is > -13 and < 19 && Math.Abs(p.PositionY) < .5 && Math.Abs(p.Rotation) <= Math.Tau * 4 &&
@@ -102,7 +110,7 @@ static class Journey
         bool Safe(Point p) => ValidPoint(p) && (stage != 4 || p.SceneId == "street");
         if (w != null)
         {
-            if (Safe(w.Position())) return w;
+            if (Safe(w.Position())) return w with { Rotation=Angle(w.Rotation),CameraYaw=Angle(w.CameraYaw) };
             // v0 is reserved for a same-grid compatibility fixture.
             if (w.WorldVersion == 0 && Safe(w.Position() with { WorldVersion = 1 })) return w with { WorldVersion = 1 };
             if (w.LastSafePosition is { } safe && Safe(safe)) return From(safe, w.SaveVersion, null, w.LastPlayedAt);
@@ -118,6 +126,7 @@ static class Journey
     }
     public static async Task<object> Move(Store s, World w)
     {
+        w = w with { Rotation=Angle(w.Rotation), CameraYaw=Angle(w.CameraYaw) };
         long v = (await Current(s))?.SaveVersion ?? 0;
         if (v != w.SaveVersion) throw new Rejected(409, "stale save", v);
         Check(w.WorldId == "maple" && ValidPoint(w.Position()) && Math.Abs(w.CameraPitch) <= Math.PI / 2 &&

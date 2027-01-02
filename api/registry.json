@@ -5657,8 +5657,8 @@
     "Can I have some water for my dog?"
    ],
    [
-    "No thank you.",
-    "That's all thanks."
+    "No, thank you.",
+    "That's all, thanks."
    ]
   ],
   "dialogue.sam": [
@@ -6200,5 +6200,223 @@
     "Science had the largest share in both years."
    ]
   ]
+ },
+ "turns": {
+  "dialogue.meet": [
+   {
+    "questionId": "question.dialogue.meet.name",
+    "intent": "introduce"
+   },
+   {
+    "questionId": "question.dialogue.meet.walk",
+    "intent": "script"
+   }
+  ],
+  "dialogue.leash": [
+   {
+    "questionId": "question.dialogue.leash.find",
+    "intent": "script"
+   },
+   {
+    "questionId": "question.dialogue.leash.ready",
+    "intent": "script"
+   }
+  ],
+  "dialogue.moss": [
+   {
+    "questionId": "question.dialogue.moss.spot",
+    "intent": "script"
+   },
+   {
+    "questionId": "question.dialogue.moss.surface",
+    "intent": "script"
+   }
+  ],
+  "dialogue.mia": [
+   {
+    "questionId": "question.dialogue.mia.water",
+    "intent": "water"
+   },
+   {
+    "questionId": "question.dialogue.mia.thanks",
+    "intent": "script"
+   }
+  ],
+  "dialogue.sam": [
+   {
+    "questionId": "question.dialogue.sam.introduce",
+    "intent": "introduce"
+   },
+   {
+    "questionId": "question.dialogue.sam.home",
+    "intent": "script"
+   }
+  ],
+  "dialogue.bowl": [
+   {
+    "questionId": "question.dialogue.bowl.where",
+    "intent": "script"
+   },
+   {
+    "questionId": "question.dialogue.bowl.fill",
+    "intent": "script"
+   }
+  ],
+  "dialogue.delivery": [
+   {
+    "questionId": "question.dialogue.delivery.vehicle",
+    "intent": "script"
+   },
+   {
+    "questionId": "question.dialogue.delivery.reason",
+    "intent": "script"
+   }
+  ],
+  "dialogue.cleanup": [
+   {
+    "questionId": "question.dialogue.cleanup.notice",
+    "intent": "script"
+   },
+   {
+    "questionId": "question.dialogue.cleanup.sort",
+    "intent": "script"
+   }
+  ],
+  "dialogue.kitchen": [
+   {
+    "questionId": "question.dialogue.kitchen.milk",
+    "intent": "script"
+   },
+   {
+    "questionId": "question.dialogue.kitchen.plates",
+    "intent": "script"
+   }
+  ],
+  "dialogue.crossing": [
+   {
+    "questionId": "question.dialogue.crossing.cross",
+    "intent": "script"
+   },
+   {
+    "questionId": "question.dialogue.crossing.wait",
+    "intent": "script"
+   }
+  ]
+ },
+ "topics": {
+  "question.sense.front-door.pilot": "Home",
+  "question.sense.moss.pilot": "Garden",
+  "question.sense.mailbox.pilot": "Street",
+  "question.sense.pickup-truck.pilot": "Transportation",
+  "question.sense.car.pilot": "Garage",
+  "question.sense.coffee-shop.pilot": "Street",
+  "question.sense.bench.pilot": "Street",
+  "question.sense.kettle.pilot": "Kitchen",
+  "question.sense.oven.pilot": "Kitchen",
+  "question.sense.fridge.pilot": "Kitchen",
+  "question.sense.window.pilot": "Living room",
+  "question.sense.sink.pilot": "Kitchen",
+  "question.sense.plant.pilot": "Living room",
+  "question.sense.jar.pilot": "Kitchen",
+  "question.sense.mug.pilot": "Kitchen",
+  "question.sense.stool.pilot": "Kitchen",
+  "question.sense.bowl.pilot": "Kitchen",
+  "question.sense.bread.pilot": "Kitchen",
+  "question.sense.dog.pilot": "Pets",
+  "question.sense.leash.pilot": "Pets",
+  "question.sense.water.pilot": "Pets",
+  "question.sense.street.pilot": "Street",
+  "question.sense.room.pilot": "Home",
+  "question.sense.air.pilot": "Environment",
+  "question.sense.table.pilot": "Living room",
+  "question.sense.road.pilot": "Street",
+  "question.sense.floor.pilot": "Home",
+  "question.sense.park.pilot": "Street",
+  "question.sense.key.pilot": "Home",
+  "question.sense.kitchen.pilot": "Kitchen",
+  "question.sense.noise.pilot": "Environment",
+  "question.sense.garden.pilot": "Garden",
+  "question.sense.traffic.pilot": "Transportation",
+  "question.sense.driver.pilot": "Transportation",
+  "question.sense.bedroom.pilot": "Bedroom",
+  "question.sense.soil.pilot": "Garden",
+  "question.sense.bathroom.pilot": "Bathroom",
+  "question.sense.bus.pilot": "Transportation",
+  "question.sense.fuel.pilot": "Transportation",
+  "question.sense.garage.pilot": "Garage",
+  "question.sense.pollution.pilot": "Environment",
+  "question.sense.bicycle.pilot": "Garage",
+  "question.sense.litter.pilot": "Environment",
+  "question.sense.recycling.pilot": "Environment",
+  "question.sense.door.pilot": "Home",
+  "question.sense.bed.pilot": "Bedroom",
+  "question.sense.cup.pilot": "Kitchen",
+  "question.sense.chair.pilot": "Living room",
+  "question.sense.rock.pilot": "Garden",
+  "question.sense.rain.pilot": "Environment",
+  "question.sense.flower.pilot": "Garden",
+  "question.sense.engine.pilot": "Transportation",
+  "question.sense.truck.pilot": "Transportation",
+  "question.sense.fence.pilot": "Garden",
+  "question.sense.wheel.pilot": "Garage",
+  "question.sense.shower.pilot": "Bathroom",
+  "question.sense.gate.pilot": "Garden",
+  "question.sense.mirror.pilot": "Bathroom",
+  "question.sense.blanket.pilot": "Bedroom",
+  "question.sense.stairs.pilot": "Home",
+  "question.sense.cargo.pilot": "Transportation",
+  "question.sense.drain.pilot": "Environment",
+  "question.sense.collar.pilot": "Pets",
+  "question.sense.soap.pilot": "Bathroom",
+  "question.sense.pillow.pilot": "Bedroom",
+  "question.sense.lamp.pilot": "Living room",
+  "question.sense.lawn.pilot": "Garden",
+  "question.sense.towel.pilot": "Bathroom",
+  "question.sense.sidewalk.pilot": "Street",
+  "question.sense.curtain.pilot": "Living room",
+  "question.sense.puppy.pilot": "Pets",
+  "question.sense.flowerpot.pilot": "Garden",
+  "question.sense.watering-can.pilot": "Garden",
+  "question.sense.windshield.pilot": "Transportation",
+  "question.sense.tire.pilot": "Transportation",
+  "question.sense.trash-can.pilot": "Street",
+  "question.sense.crosswalk.pilot": "Street",
+  "question.sense.curb.pilot": "Street",
+  "question.sense.refrigerator.pilot": "Kitchen",
+  "question.sense.microwave.pilot": "Kitchen",
+  "question.sense.faucet.pilot": "Kitchen",
+  "question.sense.cupboard.pilot": "Kitchen",
+  "question.sense.door-handle.pilot": "Home",
+  "question.sense.power-outlet.pilot": "Home",
+  "question.sense.light-switch.pilot": "Home",
+  "question.sense.hallway.pilot": "Home",
+  "question.sense.sofa.pilot": "Living room",
+  "question.sense.rug.pilot": "Living room",
+  "question.sense.wardrobe.pilot": "Bedroom",
+  "question.sense.alarm-clock.pilot": "Bedroom",
+  "question.sense.toothbrush.pilot": "Bathroom",
+  "question.sense.toolbox.pilot": "Garage",
+  "question.sense.driveway.pilot": "Garage",
+  "question.sense.dog-bowl.pilot": "Pets",
+  "question.sense.plastic-bottle.pilot": "Environment",
+  "question.sense.carbon-emissions.pilot": "Environment",
+  "question.sense.fuel-consumption.pilot": "Environment",
+  "question.sense.green-space.pilot": "Environment",
+  "question.sense.compost.pilot": "Environment",
+  "question.sense.pond.pilot": "Environment"
+ },
+ "manifest": {
+  "sourceCommit": "0d10d7c0020ac8f7141078e15ac85e80b40de3a2",
+  "registryVersion": "2",
+  "generatedAt": "2027-01-02T01:41:18Z",
+  "apiVersion": "v1",
+  "compatibleRegistries": [
+   "1",
+   "2"
+  ],
+  "contentVersion": "1.0.0",
+  "schemaVersion": "1",
+  "words": 5029,
+  "pilot": 100
  }
 }

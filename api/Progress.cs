@@ -23,6 +23,7 @@ static partial class Progress
         string Id(HttpContext h) => h.User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         Task<object> With(HttpContext h, Func<Store, Task<object>> action) => Write(source, Id(h), action);
         Configure(app.Configuration);
+        app.MapGet("/api/v1/content/manifest", () => Registry.Data.Manifest);
         api.MapGet("/guest-import/preview", (HttpContext h, MySqlDataSource _) => With(h, s => GuestImport.Handle(s,h,null)));
         api.MapPost("/guest-import/confirm", (HttpContext h, ConfirmImport request) => With(h, s => GuestImport.Handle(s,h,request)));
         foreach (var path in new[] { "inventory", "relationships", "pets", "achievements", "fast-travel", "worlds/maple/progress" })
@@ -64,7 +65,7 @@ static partial class Progress
             }
             return output;
         }).RequireRateLimiting("events");
-        foreach (var path in new[] { "vocabulary/progress", "learning/attempts", "learning/mistakes", "reviews/due", "reviews/schedule" })
+        foreach (var path in new[] { "vocabulary/progress", "learning/attempts", "learning/mistakes", "reviews/due", "reviews/schedule","reviews/immediate" })
             api.MapGet("/" + path, (HttpContext h, int? limit, long? cursor) => With(h, s => Page(s, path, limit ?? 50, cursor ?? 0)));
     }
     static async Task<object> Page(Store s, string path, int limit, long cursor)
@@ -74,11 +75,23 @@ static partial class Progress
         string where = path switch
         {
             "learning/mistakes" => " AND status='incorrect'",
+            "reviews/immediate" => " AND needsImmediateRetry=1",
             "reviews/due" => " AND nextReviewAt<=@now",
             "reviews/schedule" => " AND nextReviewAt IS NOT NULL",
             _ => ""
         };
-        var items = await s.Rows($"SELECT * FROM {table} WHERE player=@p AND id>@a0 {where} ORDER BY id LIMIT @a1", cursor, limit + 1);
+        string select = table=="learning_attempts" ? "SELECT * FROM learning_attempts" : """
+            SELECT v.*,r.questionId,COALESCE(r.needsImmediateRetry,0) needsImmediateRetry,
+              r.lastAttemptAt,r.lastIndependentSuccessAt,r.resolvedAt
+            FROM vocabulary_progress v LEFT JOIN question_reviews r USING(player,vocabularyId,senseId)
+            """;
+        string id = table=="learning_attempts" ? "id":"v.id";
+        if(path=="reviews/immediate"){
+            select="SELECT r.*,v.nextReviewAt,v.masteryLevel,v.consecutiveCorrect,v.incorrectCount,v.assistedCorrectCount,v.algorithmVersion FROM question_reviews r LEFT JOIN vocabulary_progress v USING(player,vocabularyId,senseId)";
+            id="r.id";
+        }
+        var items = await s.Rows($"{select} WHERE player=@p AND {id}>@a0 {where} ORDER BY {id} LIMIT @a1", cursor, limit + 1);
+        foreach(var item in items) if(item.ContainsKey("needsImmediateRetry"))item["needsImmediateRetry"]=Convert.ToBoolean(item["needsImmediateRetry"]);
         object? nextCursor = null;
         if (items.Count > limit) { items.RemoveAt(limit); nextCursor = items[^1]["id"]; }
         foreach (var item in items) item.Remove("player");

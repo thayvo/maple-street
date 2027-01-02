@@ -29,7 +29,7 @@ static partial class Progress
         foreach (string k in Amounts.Keys.ToArray()) Amounts[k] = Math.Clamp(config.GetValue("XP:" + k, Amounts[k]), 0, 10000);
         Days = config.GetSection("Review:Days").Get<int[]>() ?? Days;
         Algorithm = config["Review:Version"] ?? Algorithm;
-        Check(Days.Length > 0 && Days.All(n => n is > 0 and <= 3650) && Algorithm.Length is > 0 and <= 32, "review config");
+        Check(Days.Length > 0 && Days.All(n => n is > 0 and <= 3650) && Days.Zip(Days.Skip(1)).All(pair => pair.First < pair.Second) && Algorithm.Length is > 0 and <= 32, "review config");
     }
     internal static DateTime Start(DateTime utc, string period)
     {
@@ -95,29 +95,14 @@ static partial class Progress
         await Quest(s, id);
     }
 
-    static async Task<int> Score(Store s, LearningEvent e, string? word, string sense, string? q, string status)
+    static async Task<int> Score(Store s, LearningEvent e, string? word, string sense, string? q, string status, int hint)
     {
         bool correct = status.StartsWith("correct-");
         if (!correct && status != "incorrect") return 0;
+        bool due = await Intervals.Record(s,q!,word,sense,status,hint,Days,Algorithm);
         if (word != null)
         {
-            var row = (await s.Rows("""
-                SELECT masteryLevel,nextReviewAt FROM vocabulary_progress WHERE player=@p AND vocabularyId=@a0 AND senseId=@a1
-                """, word, sense))[0];
-            var next = (DateTime?)row["nextReviewAt"];
-            bool due = next != null && next <= s.Now;
             bool assisted = status == "correct-after-hint";
-            int level = (int)row["masteryLevel"]!;
-            if (!correct) level = 0;
-            else if (!assisted && (next == null || due)) level = Math.Min(level + 1, Days.Length);
-            var scheduled = correct && next != null && !due ? next.Value : s.Now.AddDays(Days[Math.Max(0, level - 1)]);
-            await s.Run("""
-                UPDATE vocabulary_progress SET lastReviewedAt=@now,nextReviewAt=@a2,algorithmVersion=@a3,
-                correctCount=correctCount+@a4,incorrectCount=incorrectCount+@a5,
-                consecutiveCorrect=IF(@a4,consecutiveCorrect+1,0),independentCorrectCount=independentCorrectCount+@a6,
-                assistedCorrectCount=assistedCorrectCount+@a7,masteryLevel=@a8,status='learning'
-                WHERE player=@p AND vocabularyId=@a0 AND senseId=@a1
-                """, word, sense, scheduled, Algorithm, correct ? 1 : 0, correct ? 0 : 1, correct && !assisted ? 1 : 0, assisted ? 1 : 0, level);
             if (!correct) return 0;
             await Track(s, "daily", "word", word);
             return await Credit(s, "question", q!, Period(s, "daily"), due ? "Review" : assisted ? "Assisted" : "Independent");

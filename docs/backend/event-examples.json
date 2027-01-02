@@ -1,0 +1,362 @@
+[
+  {
+    "request": {
+      "eventId": "example0",
+      "eventType": "ViewMeaning",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "vocabularyId": "vocab.moss"
+    },
+    "response": {
+      "result": {
+        "status": "seen",
+        "xp": 0
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example1",
+      "eventType": "SaveVocabulary",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "vocabularyId": "vocab.moss"
+    },
+    "response": {
+      "result": {
+        "status": "saved",
+        "xp": 0
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example2",
+      "eventType": "AnswerQuestion",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "answer": "moss!",
+      "questionId": "question.sense.moss.pilot",
+      "hintLevel": 0,
+      "vocabularyId": "vocab.moss",
+      "attemptId": "example2"
+    },
+    "response": {
+      "result": {
+        "status": "incorrect",
+        "xp": 0
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example3",
+      "eventType": "AnswerQuestion",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "answer": "moss",
+      "questionId": "question.sense.moss.pilot",
+      "hintLevel": 0,
+      "vocabularyId": "vocab.moss",
+      "attemptId": "example3"
+    },
+    "response": {
+      "result": {
+        "status": "correct-independently",
+        "xp": 5
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example4",
+      "eventType": "AnswerQuestion",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "questionId": "question.sense.moss.pilot",
+      "hintLevel": 0,
+      "vocabularyId": "vocab.moss",
+      "attemptId": "example4"
+    },
+    "response": {
+      "result": {
+        "status": "pending-evaluation",
+        "xp": 0
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example5",
+      "eventType": "ViewHint",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "questionId": "question.dialogue.mia.water",
+      "hintLevel": 2,
+      "sessionId": "s",
+      "attemptId": "example5"
+    },
+    "response": {
+      "result": {
+        "status": "retry-required",
+        "xp": 0
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example6",
+      "eventType": "CompleteDialogue",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "sessionId": "s",
+      "turnHintLevels": [
+        0,
+        0
+      ],
+      "dialogueId": "dialogue.mia",
+      "answers": [
+        "Could I have some water for my dog?",
+        "No, thank you."
+      ],
+      "attemptId": "example6"
+    },
+    "response": {
+      "result": {
+        "status": "correct-after-hint",
+        "xp": 15
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example7",
+      "eventType": "CompleteDialogue",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "dialogueId": "dialogue.mia",
+      "answers": [
+        "Water, please!",
+        "No thank you."
+      ],
+      "attemptId": "example7"
+    },
+    "response": {
+      "result": {
+        "status": "correct-independently",
+        "xp": 0
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example8",
+      "eventType": "CompleteDialogue",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "dialogueId": "dialogue.sam",
+      "answers": [
+        "Yes, this is Milo.",
+        "I’m heading home."
+      ],
+      "attemptId": "example8"
+    },
+    "response": {
+      "result": {
+        "status": "correct-independently",
+        "xp": 15
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example9",
+      "eventType": "CompleteDialogue",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "dialogueId": "dialogue.mia",
+      "answers": [
+        "A drink for the puppy?",
+        "No thank you."
+      ],
+      "attemptId": "example9"
+    },
+    "response": {
+      "result": {
+        "status": "pending-evaluation",
+        "xp": 0,
+        "retryOptions": [
+          "rephrase",
+          "supported-phrase"
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example10",
+      "eventType": "ViewModel",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "questionId": "dialogue.mia",
+      "sessionId": "guided",
+      "hintLevel": 5,
+      "attemptId": "example10"
+    },
+    "response": {
+      "result": {
+        "status": "model-answer-viewed",
+        "xp": 0,
+        "supportedPhrases": [
+          "Could I have some water for my dog?",
+          "No, thank you."
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example11",
+      "eventType": "CompleteDialogue",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "sessionId": "guided",
+      "dialogueId": "dialogue.mia",
+      "answers": [
+        "Could I have some water for my dog?",
+        "No, thank you."
+      ],
+      "attemptId": "example11"
+    },
+    "response": {
+      "result": {
+        "status": "model-answer-viewed",
+        "xp": 0,
+        "storyOnly": true
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example12",
+      "eventType": "CompleteChart",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "questionId": "salary-by",
+      "answer": "by",
+      "attemptId": "example12"
+    },
+    "response": {
+      "result": {
+        "status": "correct-independently",
+        "xp": 25
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example13",
+      "eventType": "CompleteSpeaking",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "attemptId": "example13"
+    },
+    "response": {
+      "result": {
+        "status": "open-response-practiced",
+        "xp": 0
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example14",
+      "eventType": "CompleteWriting",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "attemptId": "example14"
+    },
+    "response": {
+      "result": {
+        "status": "open-response-practiced",
+        "xp": 0
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example15",
+      "eventType": "CompleteListening",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "attemptId": "example15"
+    },
+    "response": {
+      "result": {
+        "status": "open-response-practiced",
+        "xp": 0
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example16",
+      "eventType": "Dictation",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "attemptId": "example16"
+    },
+    "response": {
+      "result": {
+        "status": "open-response-practiced",
+        "xp": 0
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example17",
+      "eventType": "Shadowing",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "attemptId": "example17"
+    },
+    "response": {
+      "result": {
+        "status": "open-response-practiced",
+        "xp": 0
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example18",
+      "eventType": "CompleteReading",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "attemptId": "example18"
+    },
+    "response": {
+      "result": {
+        "status": "open-response-practiced",
+        "xp": 0
+      }
+    }
+  },
+  {
+    "request": {
+      "eventId": "example19",
+      "eventType": "SaveVocabulary",
+      "schemaVersion": "1",
+      "contentVersion": "1.0.0",
+      "vocabularyId": "lawn",
+      "registryVersion": "1"
+    },
+    "response": {
+      "result": {
+        "status": "saved",
+        "xp": 0
+      }
+    }
+  }
+]

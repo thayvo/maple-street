@@ -1,0 +1,29 @@
+{
+  "dialogue": [
+    ["mia",0,"Water, please!","correct-independently"],
+    ["mia",0,"Could I have some water for my dog?","correct-independently"],
+    ["mia",0,"Milo is thirsty. Could you bring him some water?","correct-independently"],
+    ["mia",0,"I’d like a bowl of water for my puppy.","correct-independently"],
+    ["mia",0,"Water pollution is dangerous.","retry-required"],
+    ["mia",0,"I don't want water.","retry-required"],
+    ["mia",0,"A drink for my friend, perhaps?","pending-evaluation"],
+    ["mia",1," No,   thank you. ","correct-independently"],
+    ["mia",1,"No thank you.","correct-independently"],
+    ["mia",1,"That’s all, thanks!","correct-independently"],
+    ["sam",0,"Yes, this is Milo.","correct-independently"],
+    ["sam",0,"He’s called Milo!","correct-independently"],
+    ["sam",0,"This is not Milo.","retry-required"],
+    ["sam",0,"Is this Milo?","retry-required"],
+    ["sam",1,"I am heading home.","correct-independently"]
+  ],
+  "reviews": [
+    [0,"incorrect",0,0,1,true,1],
+    [0.1,"correct-independently",0,1,1,false,1],
+    [1.1,"correct-independently",0,2,3,false,1],
+    [4.1,"correct-after-hint",1,0,0.5,false,1],
+    [5,"incorrect",0,0,1,true,2],
+    [5.2,"correct-independently",0,1,1,false,2],
+    [6.2,"correct-independently",0,2,1,false,2],
+    [7.2,"correct-independently",0,3,3,false,2]
+  ]
+}
