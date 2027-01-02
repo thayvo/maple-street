@@ -13,7 +13,7 @@ import {
 } from "./Learning";
 import { modes, fresh, evidence, type Mode, type Attempt } from "./Attempts";
 const { entries, tasks, answer, suggestions } = learning;
-import { restore, write, type Pose } from "./SaveSystem";
+import { distinct, restore, write, type Pose } from "./SaveSystem";
 import type { Target } from "./World";
 
 const words = new Map(entries.map((e) => [e.name, e]));
@@ -88,12 +88,7 @@ function App() {
       learning: action === "reset" ? fresh(lesson.mode) : current.learning,
       words: [...current.words],
     };
-    for (const name of names)
-      if (
-        updated.words.length < 5000 &&
-        !updated.words.some((s) => s.toLowerCase() === name.toLowerCase())
-      )
-        updated.words.push(name);
+    updated.words = distinct([...current.words, ...names]);
     state.current = updated;
     bridge.current.stage = updated.stage;
     persist(action === "reset" ? undefined : game.current?.snapshot());
@@ -147,7 +142,7 @@ function App() {
         });
       }
     } else if (name === "Milo") record(["Dog", "Leash"], "meet-milo");
-    else if (vocabulary(name))
+    else if (learning.resolveObjectLearning(name).length)
       record(
         [name],
         name === "Moss"

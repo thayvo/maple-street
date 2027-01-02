@@ -144,6 +144,21 @@ function foreign(d: Record<string, unknown>) {
     (d.profile !== undefined && d.profile !== "guest")
   );
 }
+export const wordKey = (name: string) =>
+  name
+    .trim()
+    .toLowerCase()
+    .replace(/^vocab\./, "")
+    .replace(/\s+/g, "-");
+export function distinct(names: string[]) {
+  const seen = new Set<string>();
+  return names.filter((n) => {
+    const id = wordKey(n);
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
 export function parse(
   raw: string | null,
   issues: string[] = [],
@@ -173,7 +188,7 @@ export function parse(
     const save: Save = {
       version: 2,
       stage,
-      words: strings(d.words, "sổ từ"),
+      words: distinct(strings(d.words, "sổ từ")),
       completed: strings(d.completed ?? [], "lịch sử"),
       pose: d.pose === undefined ? undefined : recover(d.pose, stage, issues),
     };
@@ -257,7 +272,12 @@ export class LocalSaveAdapter {
     try {
       const data = JSON.stringify(save),
         errors: string[] = [];
-      if (!parse(data, errors) || errors.length) return false;
+      if (
+        new Blob([data]).size > 3 * 1024 * 1024 ||
+        !parse(data, errors) ||
+        errors.length
+      )
+        return false;
       if (
         this.observed !== undefined &&
         this.observed !== localStorage.getItem(key)

@@ -99,3 +99,28 @@ test("independent recovery and stale tab protection", () => {
     pose.safeSpawn,
   );
 });
+for (const count of [4999, 5000, 5001, 5029, 10000])
+  test("round trip " + count, () => {
+    memory();
+    restore();
+    const words = Array.from({ length: count }, (_, i) => "vocab.term-" + i);
+    assert.ok(write({ stage: 4, version: 2, words, completed: [] }));
+    assert.deepEqual(restore().save.words, words);
+  });
+test("keep legacy spelling when meeting its ID and report quota", () => {
+  const m = memory();
+  m.set(
+    key,
+    JSON.stringify({
+      stage: 4,
+      words: ["Front door", "vocab.front-door", "Front door", "Jar"],
+    }),
+  );
+  const s = restore().save;
+  assert.deepEqual(s.words, ["Front door", "Jar"]);
+  globalThis.localStorage.setItem = () => {
+    throw Error("quota");
+  };
+  assert.equal(write({ ...s, words: [...s.words, "New"] }), false);
+  assert.equal(restore().save.stage, 4);
+});
