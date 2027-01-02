@@ -1,0 +1,234 @@
+import { Engine } from "@babylonjs/core/Engines/engine";
+import { Scene } from "@babylonjs/core/scene";
+import { Color4, Color3 } from "@babylonjs/core/Maths/math.color";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
+import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
+import { CreateLines } from "@babylonjs/core/Meshes/Builders/linesBuilder";
+import { World, distance, type Target } from "./World";
+import { human, puppy } from "./Actors";
+import { street } from "./Street";
+import { home } from "./Home";
+import {
+  CharacterController,
+  CameraController,
+  InteractionSystem,
+} from "./Controllers";
+import ids from "../ids.json";
+export interface Bridge {
+  stage: number;
+  paused: boolean;
+  interact: (name: Target) => void;
+  returnHome: () => void;
+  status: (
+    near: Target | undefined,
+    inside: boolean,
+    meters: number,
+    angle: number,
+  ) => void;
+}
+export function start(canvas: HTMLCanvasElement, events: Bridge) {
+  const engine = new Engine(canvas, true, { stencil: true });
+  if (engine.webGLVersion < 2) {
+    engine.dispose();
+    throw Error("Cần hỗ trợ WebGL2");
+  }
+  const scene = new Scene(engine);
+  scene.clearColor = new Color4(0.52, 0.8, 0.96, 1);
+  scene.fogMode = Scene.FOGMODE_LINEAR;
+  scene.fogStart = 14;
+  scene.fogEnd = 44;
+  scene.fogColor = new Color3(0.67, 0.87, 0.94);
+  const sky = new HemisphericLight("sky", new Vector3(0, 1, 0), scene);
+  sky.intensity = 0.92;
+  sky.groundColor = new Color3(0.49, 0.42, 0.38);
+  const sun = new DirectionalLight("sun", new Vector3(-0.45, -1, 0.65), scene);
+  sun.intensity = 0.66;
+  sun.diffuse = new Color3(1, 0.94, 0.8);
+  const world = new World(scene);
+  home(world);
+  street(world);
+  const hero = human(world, 0, -1, "ffb432", "452835", "efa776"),
+    dog = puppy(world);
+  const player = new CharacterController(world),
+    cam = new CameraController(world),
+    interaction = new InteractionSystem(world);
+  const p = player.position,
+    dp = dog.p.position;
+  const rope = CreateLines(
+    "leash",
+    { points: [p, dp], updatable: true },
+    scene,
+  );
+  rope.color = new Color3(0.18, 0.13, 0.1);
+  rope.isPickable = false;
+  const path: Vector3[] = [];
+  let near: Target | undefined,
+    time = 0,
+    lastStatus = "",
+    wasOutside = false;
+  function step(dt: number) {
+    time += dt;
+    const heading = player.move(dt, cam.yaw);
+    if (heading !== null) hero.p.rotation.y = heading;
+    hero.p.position.copyFrom(p);
+    hero.legs.forEach(
+      (leg, i) =>
+        (leg.rotation.x =
+          heading === null ? 0 : Math.sin(time * 12 + i * Math.PI) * 0.46),
+    );
+    if (p.z > 4.36) wasOutside = true;
+    if (wasOutside && p.z < 3.64 && Math.abs(p.x) < 1.17) {
+      wasOutside = false;
+      if (events.stage === 4) events.returnHome();
+    }
+    if (events.stage > 0) {
+      if (!path.length || distance(p, path[path.length - 1]) > 0.105)
+        path.push(p.clone());
+      if (path.length > 9) {
+        const aim = path[0],
+          v = aim.subtract(dp);
+        dog.p.rotation.y = Math.atan2(v.x, v.z);
+        dp.addInPlace(
+          v.scale(Math.min(1, (dt * 7) / Math.max(0.001, v.length()))),
+        );
+        if (distance(dp, aim) < 0.03) path.shift();
+      }
+    } else path.length = 0;
+    dog.tail.rotation.z = Math.sin(time * 10) * 0.48;
+    world.targets.get("Milo")!.set(dp.x, 0.61, dp.z);
+  }
+  function draw() {
+    if (!events.paused) {
+      let dt = Math.min(0.12, engine.getDeltaTime() / 1000);
+      while (dt > 0) {
+        const tick = Math.min(dt, 1 / 60);
+        step(tick);
+        dt -= tick;
+      }
+    } else player.keys.clear();
+    hero.p.setEnabled(cam.follow(p));
+    rope.setEnabled(events.stage > 0 && events.stage < 6);
+    if (rope.isEnabled())
+      CreateLines(
+        "leash",
+        {
+          points: [
+            p.add(new Vector3(0.25, 0.79, 0)),
+            dp.add(new Vector3(0, 0.5, 0)),
+          ],
+          instance: rope,
+        },
+        scene,
+      );
+    const goal = ids.miloSteps[events.stage] as Target | undefined;
+    near = interaction.near(p, goal ?? "");
+    const inside = Math.abs(p.x) < 5 && p.z < 4 && p.z > -5;
+    const waypoint =
+      goal &&
+      ((inside && events.stage >= 1 && events.stage <= 4) ||
+        (!inside && events.stage === 5))
+        ? "Front door"
+        : goal;
+    const dest = waypoint ? world.targets.get(waypoint) : undefined;
+    const angle = dest
+      ? Math.round(
+          ((Math.atan2(dest.x - p.x, dest.z - p.z) - cam.yaw) * 180) / Math.PI,
+        )
+      : 0;
+    const meters = dest ? Math.ceil(distance(p, dest)) : 0;
+    const status = [near, inside, meters, angle].join("/");
+    if (status !== lastStatus) {
+      events.status(near, inside, meters, angle);
+      lastStatus = status;
+    }
+    scene.render();
+  }
+  const ac = new AbortController(),
+    options = { signal: ac.signal };
+  const use = (target = near) => {
+    if (target && !events.paused) events.interact(target);
+  };
+  const clear = () => player.keys.clear();
+  window.addEventListener("blur", clear, options);
+  window.addEventListener("resize", () => engine.resize(), options);
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (events.paused || e.ctrlKey || e.altKey || e.metaKey) return;
+      const k = e.key.toLowerCase();
+      if (!e.repeat && k === "e") use();
+      if (!e.repeat && k === "v") cam.first = !cam.first;
+      player.keys.add(k);
+    },
+    options,
+  );
+  window.addEventListener(
+    "keyup",
+    (e) => player.keys.delete(e.key.toLowerCase()),
+    options,
+  );
+  let drag: { id: number; x: number; y: number; total: number } | undefined;
+  canvas.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (events.paused) return;
+      canvas.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, total: 0 };
+    },
+    options,
+  );
+  canvas.addEventListener(
+    "pointermove",
+    (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      const dx = e.clientX - drag.x,
+        dy = e.clientY - drag.y;
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      drag.total += Math.hypot(dx, dy);
+      cam.rotate(dx, dy);
+    },
+    options,
+  );
+  canvas.addEventListener(
+    "pointerup",
+    (e) => {
+      if (drag?.id !== e.pointerId) return;
+      if (drag.total < 6) {
+        const target = interaction.pick(e.offsetX, e.offsetY, p);
+        if (target) use(target);
+      }
+      drag = undefined;
+    },
+    options,
+  );
+  canvas.addEventListener(
+    "pointercancel",
+    () => {
+      drag = undefined;
+    },
+    options,
+  );
+  engine.runRenderLoop(draw);
+  return {
+    use,
+    keys: player.keys,
+    toggle: () => (cam.first = !cam.first),
+    reset: () => {
+      p.set(0, 0, -1);
+      dp.set(-0.87, 0, 0.75);
+      cam.yaw = 0;
+      cam.pitch = 0.31;
+      wasOutside = false;
+      clear();
+      path.length = 0;
+    },
+    dispose() {
+      ac.abort();
+      engine.stopRenderLoop();
+      scene.dispose();
+      engine.dispose();
+    },
+  };
+}

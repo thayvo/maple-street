@@ -1,0 +1,141 @@
+import { Scene } from "@babylonjs/core/scene";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { Color3 } from "@babylonjs/core/Maths/math.color";
+import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
+import { Mesh } from "@babylonjs/core/Meshes/mesh";
+import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
+import { CreateSphere } from "@babylonjs/core/Meshes/Builders/sphereBuilder";
+import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
+import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
+import ids from "../ids.json";
+
+export type Target = keyof typeof ids.objects | "Milo";
+export type Point = { x: number; z: number };
+export const distance = (a: Point, b: Point) =>
+  Math.hypot(a.x - b.x, a.z - b.z);
+export class World {
+  materials = new Map<string, StandardMaterial>();
+  solids: { x: number; z: number; w: number; d: number; h: number }[] = [];
+  targets = new Map<Target, Vector3>();
+  constructor(public scene: Scene) {}
+  group(x: number, y: number, z: number, parent?: TransformNode) {
+    const n = new TransformNode("group", this.scene);
+    n.position.set(x, y, z);
+    if (parent) n.parent = parent;
+    return n;
+  }
+  paint(
+    m: Mesh,
+    c: string,
+    x: number,
+    y: number,
+    z: number,
+    parent?: TransformNode,
+  ) {
+    let mat = this.materials.get(c);
+    if (!mat) {
+      mat = new StandardMaterial(c, this.scene);
+      mat.diffuseColor = Color3.FromHexString("#" + c);
+      mat.specularColor = Color3.Black();
+      this.materials.set(c, mat);
+    }
+    m.material = mat;
+    m.position.set(x, y, z);
+    if (parent) m.parent = parent;
+    return m;
+  }
+  box = (
+    c: string,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    p?: TransformNode,
+  ) =>
+    this.paint(
+      CreateBox("box", { width: w, height: h, depth: d }, this.scene),
+      c,
+      x,
+      y,
+      z,
+      p,
+    );
+  oval = (
+    c: string,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    p?: TransformNode,
+  ) =>
+    this.paint(
+      CreateSphere(
+        "oval",
+        { segments: 6, diameterX: w, diameterY: h, diameterZ: d },
+        this.scene,
+      ),
+      c,
+      x,
+      y,
+      z,
+      p,
+    );
+  post = (
+    c: string,
+    x: number,
+    y: number,
+    z: number,
+    diameter: number,
+    height: number,
+    p?: TransformNode,
+    top = diameter,
+  ) =>
+    this.paint(
+      CreateCylinder(
+        "post",
+        {
+          diameterBottom: diameter,
+          diameterTop: top,
+          height,
+          tessellation: 12,
+        },
+        this.scene,
+      ),
+      c,
+      x,
+      y,
+      z,
+      p,
+    );
+  mark(name: Target, n: TransformNode, y = 0) {
+    n.metadata = {
+      name,
+      id: name === "Milo" ? "companion.milo" : ids.objects[name],
+    };
+    this.targets.set(name, n.position.add(new Vector3(0, y, 0)));
+  }
+  block(x: number, z: number, w: number, d: number, h = 3.5) {
+    this.solids.push({ x, z, w, d, h });
+  }
+  blocked(x: number, z: number, r = 0.32, y = 0) {
+    return this.solids.some(
+      (b) =>
+        y < b.h &&
+        Math.abs(b.x - x) < b.w / 2 + r &&
+        Math.abs(b.z - z) < b.d / 2 + r,
+    );
+  }
+  canReach(a: Point, b: Point) {
+    if (distance(a, b) > 2.45) return false;
+    for (let i = 1; i < 15; i++) {
+      const t = i / 16;
+      if (this.blocked(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, 0, 1.25))
+        return false;
+    }
+    return true;
+  }
+}
