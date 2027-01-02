@@ -185,4 +185,5 @@ export function street(w: World) {
     w.mark(name, actor.p, 1.56);
     w.block(actor.p.position.x, actor.p.position.z, 0.41, 0.41, 1.15);
   }
+  return { mia, sam };
 }

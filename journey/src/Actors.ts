@@ -56,11 +56,19 @@ export function human(
       0.243,
       head,
     ).rotation.z = -0.5;
+  const eyes: (typeof mouth)[] = [],
+    mouth = oval("692e35", 0, -0.123, 0.246, 0.099, 0.055, 0.026, head);
+  const lids: (typeof mouth)[] = [];
   for (const i of [-1, 1]) {
+    oval(hair, i * 0.239, 0.105, 0.078, 0.09, 0.214, 0.16, head).rotation.z =
+      i * 0.24;
     oval(skin, i * 0.274, -0.017, 0, 0.081, 0.14, 0.094, head);
-    oval(linen, i * 0.102, 0.015, 0.243, 0.108, 0.124, 0.054, head);
-    oval(eye, i * 0.102, 0.013, 0.264, 0.072, 0.096, 0.034, head);
-    oval("ffffff", i * 0.102 - 0.01, 0.038, 0.282, 0.024, 0.027, 0.013, head);
+    eyes.push(oval(linen, i * 0.102, 0.015, 0.243, 0.108, 0.124, 0.054, head));
+    eyes.push(oval(eye, i * 0.102, 0.013, 0.264, 0.072, 0.096, 0.034, head));
+    eyes.push(
+      oval("ffffff", i * 0.102 - 0.01, 0.038, 0.282, 0.024, 0.027, 0.013, head),
+    );
+    lids.push(oval(hair, i * 0.102, 0.072, 0.253, 0.103, 0.013, 0.027, head));
     oval(hair, i * 0.106, 0.11, 0.23, 0.112, 0.026, 0.03, head).rotation.z =
       -i * 0.11;
     oval("e78468", i * 0.163, -0.068, 0.203, 0.085, 0.034, 0.033, head);
@@ -85,7 +93,22 @@ export function human(
     run: boolean,
     reach: boolean,
     sit: boolean,
+    talking = false,
+    sip = false,
   ) {
+    const openness =
+      1 - 0.94 * Math.pow(Math.max(0, Math.cos(t * 1.81 + x)), 130);
+    for (const e of eyes) e.scaling.y = openness;
+    for (const lid of lids) lid.position.y = 0.015 + 0.057 * openness;
+    mouth.scaling.y = talking ? 0.75 + 0.46 * Math.sin(t * 20) : 0.13;
+    head.rotation.x = sip
+      ? -0.22
+      : talking
+        ? 0.078 * Math.sin(t * 6)
+        : 0.024 * Math.sin(t * 3);
+    torso.rotation.y = moving
+      ? 0.093 * Math.cos(phase)
+      : 0.02 * Math.sin(t * 2);
     phase += dt * (run ? 15 : 10);
     torso.position.y =
       (sit ? 0.58 : 0.81) +
@@ -107,11 +130,13 @@ export function human(
     }
     for (const { arm, i } of arms)
       arm.rotation.x =
-        reach && i === 1
-          ? -1.4
-          : moving
-            ? -Math.sin(phase) * i * (run ? 0.86 : 0.47)
-            : 0.07 * Math.cos(t * 2);
+        sip && i === 1
+          ? -2.5
+          : reach && i === 1
+            ? -1.4
+            : moving
+              ? -Math.sin(phase) * i * (run ? 0.86 : 0.47)
+              : 0.07 * Math.cos(t * 2);
   }
   return { p, animate };
 }
@@ -137,12 +162,27 @@ export function puppy(w: World) {
   const tail = w.group(0, 0.084, -0.368, body);
   oval(fur, 0, 0.157, 0, 0.129, 0.401, 0.128, tail);
   oval(cream, 0, 0.351, 0, 0.112, 0.146, 0.116, tail);
+  oval("554b44", 0, 0.046, 0, 0.55, 0.015, 0.89, p);
+  const ears: (typeof tail)[] = [];
   const legs: { leg: typeof p; i: number; j: number }[] = [];
   for (const i of [-1, 1]) {
     oval(ink, i * 0.122, 0.297, 0.281, 0.064, 0.084, 0.044, neck);
     oval("ffffff", i * 0.122, 0.311, 0.301, 0.022, 0.023, 0.011, neck);
-    oval(brown, i * 0.252, 0.257, 0.025, 0.168, 0.377, 0.235, neck).rotation.z =
-      i * 0.39;
+    const ear = w.group(i * 0.23, 0.38, 0.018, neck);
+    oval(brown, 0, -0.13, 0, 0.168, 0.377, 0.235, ear);
+    ears.push(ear);
+    oval(cream, i * 0.124, 0.364, 0.251, 0.089, 0.031, 0.037, neck);
+    for (const j of [-1, 1])
+      oval(
+        brown,
+        i * 0.075 + j * 0.017,
+        0.18,
+        0.403,
+        0.015,
+        0.016,
+        0.019,
+        neck,
+      );
     for (const j of [-1, 1]) {
       const leg = w.group(i * 0.136, -0.056, j * 0.236, body);
       oval(fur, 0, -0.099, 0, 0.145, 0.284, 0.143, leg);
@@ -154,19 +194,36 @@ export function puppy(w: World) {
   w.mark("Milo", p, 0.6);
   let phase = 0,
     still = 0;
-  function animate(dt: number, t: number, speed: number, drink: boolean) {
+  function animate(
+    dt: number,
+    t: number,
+    speed: number,
+    drink: boolean,
+    look = 0,
+    called = false,
+  ) {
     phase += dt * (speed > 4 ? 19 : 12);
     still = speed > 0.03 ? 0 : still + dt;
-    const sit = still > 1.65 && !drink;
+    const sniff = still > 1 && still < 2.6 && !called;
+    const sit = still > 2.6 && !drink && !called;
+    for (const [j, ear] of ears.entries())
+      ear.rotation.z =
+        (j ? 1 : -1) *
+        ((called ? 0.97 : 0.38) + (speed ? 0.18 : 0.055) * Math.sin(phase));
+    neck.rotation.y = drink || speed ? 0 : Math.sin(look) * 0.58;
+    neck.rotation.z = called ? 0.26 : 0;
     body.rotation.x = sit ? -0.38 : drink ? 0.35 : 0;
     body.position.y = (sit ? 0.31 : 0.38) + Math.sin(t * 3) * 0.01;
     tail.rotation.x = -0.8;
     tail.rotation.z = Math.sin(t * 10) * 0.58;
-    neck.rotation.x = drink
-      ? 0.89 + 0.13 * Math.sin(t * 7)
-      : sit
-        ? 0.34
-        : 0.056 * Math.cos(t * 4);
+    neck.rotation.x =
+      sniff && !drink
+        ? 0.83 + 0.07 * Math.sin(t * 17)
+        : drink
+          ? 0.89 + 0.13 * Math.sin(t * 7)
+          : sit
+            ? 0.34
+            : 0.056 * Math.cos(t * 4);
     for (const { leg, i, j } of legs)
       leg.rotation.x = sit
         ? j < 0

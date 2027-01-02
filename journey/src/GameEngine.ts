@@ -57,7 +57,7 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
   sun.diffuse = new Color3(1, 0.94, 0.8);
   const world = new World(scene);
   home(world);
-  street(world);
+  const actors = street(world);
   furnish(world);
   annex(world);
   yard(world);
@@ -96,7 +96,10 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
   const coords = (v: Vector3) => ({ x: v.x, z: v.z });
   const trail = new Trail();
   trail.points = (saved.trail ?? []).map((a) => new Vector3(a.x, 0, a.z));
-  let reachUntil = 0,
+  let calledUntil = 0,
+    sipUntil = 0,
+    talking = "",
+    reachUntil = 0,
     seated = false;
   function snapshot(): Pose {
     if (!world.blocked(p.x, p.z, 0.39) && Math.abs(p.z - 4) > 0.6)
@@ -159,6 +162,8 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
       player.keys.has("shift"),
       time < reachUntil,
       seated,
+      false,
+      time < sipUntil,
     );
     if (p.z > 4.36) {
       wasOutside = true;
@@ -177,7 +182,18 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
     const drink = finish && distance(dp, stop) < 0.13;
     if (drink) dog.p.rotation.y = Math.PI / 2;
     else if (motion) dog.p.rotation.y = motion.yaw;
-    dog.animate(dt, time, motion?.speed ?? 0, drink);
+    const bearing = Math.atan2(p.x - dp.x, p.z - dp.z);
+    if (!motion && !drink && time < calledUntil) dog.p.rotation.y = bearing;
+    dog.animate(
+      dt,
+      time,
+      motion?.speed ?? 0,
+      drink,
+      bearing - dog.p.rotation.y,
+      time < calledUntil,
+    );
+    actors.mia.animate(time, dt, false, false, false, false, talking === "Mia");
+    actors.sam.animate(time, dt, false, false, false, false, talking === "Sam");
     world.targets.get("Milo")!.set(dp.x, 0.61, dp.z);
   }
   const perf = monitor(scene, started, events.report);
@@ -189,9 +205,23 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
   function draw() {
     if (events.paused) {
       player.keys.clear();
+      if (talking) {
+        const actor = talking === "Mia" ? actors.mia : actors.sam;
+        actor.animate(
+          performance.now() / 1000,
+          0.016,
+          false,
+          false,
+          false,
+          false,
+          true,
+        );
+        scene.render();
+      }
       perf.resume();
       return;
     }
+    talking = "";
     {
       let dt = Math.min(0.12, engine.getDeltaTime() / 1000);
       while (dt > 0) {
@@ -264,6 +294,8 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
   const use = (target = near) => {
     if (target && !events.paused) {
       reachUntil = time + 0.7;
+      if (target === "Mia" || target === "Sam") talking = target;
+      if (target === "Milo") calledUntil = time + 2;
       events.interact(target);
     }
   };
@@ -369,6 +401,12 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
   return {
     use,
     snapshot,
+    call: () => {
+      calledUntil = time + 2;
+    },
+    sip: () => {
+      sipUntil = time + 1.6;
+    },
     quality: perf.quality,
     view: cam,
     resources: () => ({
