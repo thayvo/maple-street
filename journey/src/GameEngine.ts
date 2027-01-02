@@ -79,7 +79,16 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
     ) ?? fallback.player;
   p.set(pos.x, 0, pos.z);
   const pet =
-    pos === saved.player && clearPoint(saved.milo) ? saved.milo : fallback.milo;
+    pos === saved.player && clearPoint(saved.milo)
+      ? saved.milo
+      : ([
+          [-0.8, 0],
+          [0.8, 0],
+          [0, 0.8],
+          [0, -0.8],
+        ]
+          .map(([x, z]) => ({ x: p.x + x, z: p.z + z }))
+          .find((a) => clearPoint(a) && inHouse(a) === inHouse(p)) ?? pos);
   dp.set(pet.x, 0, pet.z);
   hero.p.rotation.y = saved.rotation;
   Object.assign(cam, saved.camera);

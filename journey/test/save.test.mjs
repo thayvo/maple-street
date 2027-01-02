@@ -60,10 +60,42 @@ test("archive failure protects source", () => {
 import { fresh, evidence } from "../src/Attempts.ts";
 test("hint exposure survives reload and mode switch, never grants independent credit", () => {
   memory();
+  restore();
   const learning = { ...fresh("Practice"), seen: ["Mia"] };
   write({ stage: 2, version: 2, words: [], completed: [], learning });
   const a = { ...restore().save.learning, mode: "Challenge" };
   assert.equal(evidence(a, "Mia", false), "assisted");
   assert.equal(evidence(a, "Sam", true), "sample");
   assert.equal(evidence(a, "Sam", false), "typed");
+});
+test("independent recovery and stale tab protection", () => {
+  const m = memory(),
+    pose = spawn(3);
+  pose.camera.zoom = 900;
+  pose.house = { tap: 1 };
+  pose.milo = null;
+  const raw = JSON.stringify({
+    stage: 3,
+    pose,
+    words: ["Jar", false, "Moss"],
+    learning: { mode: "Practice", seen: [], session: 42 },
+  });
+  m.set(key, raw);
+  const { save, notice } = restore();
+  assert.ok(notice);
+  assert.equal(save.stage, 3);
+  assert.deepEqual(save.words, ["Jar", "Moss"]);
+  assert.deepEqual(save.pose.camera, spawn(3).camera);
+  assert.equal(save.pose.house.bowl, "floor");
+  assert.equal(save.learning.session, undefined);
+  assert.equal(save.pose.milo.z, pose.player.z);
+  assert.ok(write(save));
+  assert.ok([...m.values()].includes(raw));
+  m.set(key, JSON.stringify({ ...save, stage: 4 }));
+  assert.equal(write(save), false);
+  pose.player = { x: 100, z: 100 };
+  assert.deepEqual(
+    parse(JSON.stringify({ stage: 3, pose, words: [] })).pose.player,
+    pose.safeSpawn,
+  );
 });
