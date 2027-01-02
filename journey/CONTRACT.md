@@ -15,3 +15,7 @@ Read only the local guest snapshot mapleV1 on first launch on the same origin. N
 ## Art and technology
 
 First slice uses authored procedural geometry at metre scale, simple colliders and a follow trail. Replace hero characters with rigged GLBs, then modular home and vehicle kits with separate collision proxies, LODs and compressed textures. Keep interaction identity on the root. Evaluate Havok and Recast independently on stairs, doorways and mobile before adding dependencies. No WebGPU or city streaming claim for this single block.
+
+## Phase 4 · content handoff
+
+Reviewed the separate feature/ielts-scenarios Learning 1.0.0 proposal. Its 20 legacy indices match ids.json. Use src/Learning.ts as the swap point when upstream provides ContentRepository, WorldBinding and DialogueEngine on this branch. Require the content owner to confirm sense IDs, Mia/Sam bindings, explicit question alternatives, and the six-step mapping before replacing virtual:legacy. New scene aliases are lookup keys only. Do not fabricate dictionary IDs or grant learning credit for viewing samples. Never submit preview evidence to the backend. The local dialogue flags distinguish typed, assisted after a hint, and sample use. The existing Beginner route can progress with assistance.

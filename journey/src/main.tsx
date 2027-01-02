@@ -3,7 +3,9 @@ import { createRoot } from "react-dom/client";
 import "@fontsource-variable/nunito";
 import "./style.css";
 import { start, type Bridge } from "./GameEngine";
-import { entries, tasks, answer, suggestions, next } from "virtual:legacy";
+import { learning } from "./Learning";
+import { modes, fresh, evidence, type Mode, type Attempt } from "./Attempts";
+const { entries, tasks, answer, suggestions, next } = learning;
 import { restore, write, type Pose } from "./SaveSystem";
 import type { Target } from "./World";
 
@@ -44,10 +46,17 @@ function App() {
     if (!write(state.current))
       setWarn("Không lưu được. Vui lòng kiểm tra dung lượng trình duyệt.");
   }
+  const lesson = save.learning ?? fresh();
+  function setLesson(a: Attempt) {
+    state.current = { ...state.current, learning: a };
+    persist(game.current?.snapshot());
+    setSave(state.current);
+  }
   function record(names: string[] = [], step?: number) {
     const current = state.current;
     const updated = {
       ...current,
+      learning: step === -1 ? fresh(lesson.mode) : current.learning,
       stage:
         step === undefined
           ? current.stage
@@ -76,6 +85,12 @@ function App() {
     bridge.current.paused = true;
     setFeedback("");
     setPanel(name);
+    if (
+      (name === "Mia" || name === "Sam") &&
+      lesson.mode === "Beginner" &&
+      !lesson.seen.includes(name)
+    )
+      setLesson({ ...lesson, seen: [...lesson.seen, name] });
     if (name === "Milo") record(["Dog", "Leash"]);
     else if (words.get(name)?.ipa)
       record([name], name === "Moss" ? 1 : undefined);
@@ -101,11 +116,22 @@ function App() {
   const { stage } = save;
   const npc = panel === "Mia" || panel === "Sam";
   const entry = panel && words.get(panel);
-  function reply(text: string) {
+  function reply(text: string, sample = false) {
     if (!panel || !text.trim()) return;
     const result = answer(panel, text);
-    if (result.step !== undefined) record([], result.step);
-    setFeedback(result.line + " · " + result.tr);
+    const kind = evidence(lesson, panel, sample);
+    if (result.step !== undefined && result.step === stage) {
+      setLesson({ ...lesson, [panel.toLowerCase()]: kind });
+      record([], result.step);
+    }
+    const prefix =
+      kind === "sample"
+        ? "Câu mẫu"
+        : kind === "assisted"
+          ? "Gõ sau gợi ý"
+          : "Tự nhập";
+
+    setFeedback(prefix + " · " + result.line + " · " + result.tr);
   }
   function card(name: string) {
     const item = words.get(name)!;
@@ -146,6 +172,17 @@ function App() {
       {loading && <aside>{loading}</aside>}
       <header>
         <b>🍁 Maple Street</b>
+        <select
+          aria-label="Chế độ học"
+          value={lesson.mode}
+          onChange={(e) =>
+            setLesson({ ...lesson, mode: e.target.value as Mode })
+          }
+        >
+          {modes.map((m) => (
+            <option key={m}>{m}</option>
+          ))}
+        </select>
         <span>{hud.inside ? "Nhà riêng" : "Khu phố"}</span>
       </header>
       <section aria-live="polite">
@@ -168,6 +205,19 @@ function App() {
             {stage === 4
               ? "Quay qua cửa nhà xanh để vào bếp."
               : tasks[stage][1]}
+          </small>
+        )}
+        {stage === 6 && (
+          <small className="detail">
+            Tự trả lời{" "}
+            {[lesson.mia, lesson.sam].filter((v) => v === "typed").length}/2 ·
+            Có hỗ trợ{" "}
+            {
+              [lesson.mia, lesson.sam].filter(
+                (v) => v === "assisted" || v === "sample",
+              ).length
+            }
+            /2
           </small>
         )}
         {stage === 6 && (
@@ -248,11 +298,38 @@ function App() {
                   />
                   <button>Gửi</button>
                 </form>
-                {suggestions(entry).map((t) => (
-                  <button key={t} className="hint" onClick={() => reply(t)}>
-                    {t}
+                {lesson.mode === "Practice" && !lesson.seen.includes(panel) ? (
+                  <button
+                    onClick={() =>
+                      setLesson({ ...lesson, seen: [...lesson.seen, panel] })
+                    }
+                  >
+                    Xem gợi ý
                   </button>
-                ))}
+                ) : (
+                  lesson.mode !== "Challenge" &&
+                  suggestions(entry).map((t) => (
+                    <button
+                      key={t}
+                      className="hint"
+                      onClick={() => {
+                        if (lesson.mode === "Beginner") reply(t, true);
+                        else {
+                          const input =
+                            document.querySelector<HTMLInputElement>(
+                              "input[name=response]",
+                            );
+                          if (input) {
+                            input.value = t;
+                            input.focus();
+                          }
+                        }
+                      }}
+                    >
+                      {t}
+                    </button>
+                  ))
+                )}
               </>
             ) : panel === "Milo" ? (
               <>

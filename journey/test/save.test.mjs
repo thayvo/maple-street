@@ -57,3 +57,13 @@ test("archive failure protects source", () => {
   assert.equal(write(restore().save), false);
   assert.equal(m.get(key), "bad");
 });
+import { fresh, evidence } from "../src/Attempts.ts";
+test("hint exposure survives reload and mode switch, never grants independent credit", () => {
+  memory();
+  const learning = { ...fresh("Practice"), seen: ["Mia"] };
+  write({ stage: 2, version: 2, words: [], completed: [], learning });
+  const a = { ...restore().save.learning, mode: "Challenge" };
+  assert.equal(evidence(a, "Mia", false), "assisted");
+  assert.equal(evidence(a, "Sam", true), "sample");
+  assert.equal(evidence(a, "Sam", false), "typed");
+});

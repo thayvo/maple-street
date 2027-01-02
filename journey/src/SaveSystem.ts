@@ -1,3 +1,4 @@
+import { type Attempt, attempt } from "./Attempts.ts";
 export const key = "mapleJourney.preview.v1",
   backup = key + ".backup";
 export type Point = { x: number; z: number };
@@ -11,6 +12,7 @@ export type Pose = {
 };
 export type Save = {
   version: 2;
+  learning?: Attempt;
   stage: number;
   words: string[];
   completed: string[];
@@ -96,6 +98,7 @@ export function parse(raw: string | null): Save | undefined {
       words: d.words,
       completed: d.completed ?? [],
       pose: d.pose,
+      ...(d.learning ? { learning: attempt(d.learning) } : {}),
     };
   } catch {
     return;

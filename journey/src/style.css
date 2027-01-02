@@ -227,3 +227,21 @@ aside {
     display: none;
   }
 }
+select {
+  font: inherit;
+  font-size: 13px;
+  color: #115d54;
+  background: #e6eee3;
+  border: 0;
+  border-radius: 10px;
+  padding: 7px;
+}
+@media (max-width: 720px) {
+  header {
+    flex-direction: column;
+    gap: 3px;
+  }
+  header b {
+    font-size: 12px;
+  }
+}
