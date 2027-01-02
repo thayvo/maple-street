@@ -1,0 +1,35 @@
+name: Backend integration
+on:
+  pull_request:
+    paths:
+      - "api/**"
+      - "tests/backend/**"
+      - ".github/workflows/backend-integration.yml"
+      - "compose.yaml"
+      - "Dockerfile"
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build api && dotnet run --project tests/backend/unit
+      - name: Disposable Compose integration
+        run: |
+          set -eu
+          export MAPLE_PASSWORD="$(openssl rand -hex 24)"
+          export COMPOSE_PROJECT_NAME="backendtest${GITHUB_RUN_ID}"
+          trap 'docker compose down' EXIT
+          docker compose config -q
+          docker compose up -d --build --wait
+          curl --retry 20 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:8080/api/me
+          sh smoke.sh
+          sh account-smoke.sh
+          python3 tests/backend/rewards.py
