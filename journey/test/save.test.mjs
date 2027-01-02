@@ -124,3 +124,35 @@ test("keep legacy spelling when meeting its ID and report quota", () => {
   assert.equal(write({ ...s, words: [...s.words, "New"] }), false);
   assert.equal(restore().save.stage, 4);
 });
+import { SyncCoordinator } from "../src/Offline.ts";
+test("conflict retains event ID and only matching ack commits", async () => {
+  const sync = new SyncCoordinator();
+  let commits = 0;
+  const store = {
+    scope: "guest",
+    pending: async () => [
+      { scope: "guest", id: "id1", event: { eventId: "id1" } },
+    ],
+    transaction: async (_, f) =>
+      f({
+        put: (r) => {
+          assert.ok(r.acked);
+          commits++;
+        },
+      }),
+  };
+  for (const [status, scope, outcome] of [
+    [409, "guest", "conflict"],
+    [200, "other", "pending"],
+    [200, "guest", "done"],
+  ]) {
+    assert.equal(
+      await sync.flush(store, async (_, e) => {
+        assert.equal(e.eventId, "id1");
+        return { status, scope, eventId: e.eventId };
+      }),
+      outcome,
+    );
+  }
+  assert.equal(commits, 1);
+});

@@ -13,16 +13,20 @@ import {
 } from "./Learning";
 import { modes, fresh, evidence, type Mode, type Attempt } from "./Attempts";
 const { entries, tasks, answer, suggestions } = learning;
-import { distinct, restore, write, type Pose } from "./SaveSystem";
+import {
+  IndexedDBLearningStore,
+  OfflineEventQueue,
+  WorldStateAdapter,
+} from "./Offline";
+import { distinct, type Pose } from "./SaveSystem";
 import type { Target } from "./World";
 
 const words = new Map(entries.map((e) => [e.name, e]));
 const label = (name: Target) =>
   name === "Milo" ? "Milo" : words.get(name)?.vi || name;
 const speaker = new Audio();
-connectEvents((e) =>
-  localStorage.setItem("journey.guest.event." + e.eventId, JSON.stringify(e)),
-);
+const { restore, write } = WorldStateAdapter;
+const store = new IndexedDBLearningStore();
 function App() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const game = useRef<ReturnType<typeof start> | null>(null);
@@ -61,6 +65,14 @@ function App() {
     if (!write(state.current))
       setWarn("Không lưu được. Vui lòng kiểm tra dung lượng trình duyệt.");
   }
+  const offlineError = () =>
+    setWarn(
+      "Không lưu được dữ liệu ngoại tuyến. Kiểm tra dung lượng hoặc quyền lưu trữ.",
+    );
+  function remember(names: string[]) {
+    const ids = names.flatMap((n) => vocabulary(n)?.vocabularyId ?? []);
+    if (ids.length) store.words(ids).catch(offlineError);
+  }
   const lesson = save.learning ?? fresh();
   function setLesson(a: Attempt) {
     state.current = { ...state.current, learning: a };
@@ -88,6 +100,7 @@ function App() {
       learning: action === "reset" ? fresh(lesson.mode) : current.learning,
       words: [...current.words],
     };
+    remember(names);
     updated.words = distinct([...current.words, ...names]);
     state.current = updated;
     bridge.current.stage = updated.stage;
@@ -157,6 +170,11 @@ function App() {
     if (state.current.action !== "find-moss") record([], "walk-outside");
   };
   useEffect(() => {
+    const queue = new OfflineEventQueue(store, offlineError);
+    store.db.catch(offlineError);
+    connectEvents(queue.append);
+    queue.replay();
+    remember(initial.save.words);
     const esc = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
     };

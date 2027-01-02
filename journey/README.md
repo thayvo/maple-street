@@ -4,6 +4,7 @@ Bản thử WebGL2, Babylon.js ESM, React và TypeScript strict. Chạy từ rep
 
 ```sh
 cd journey
+node prepare-learning.mjs
 npm ci
 npm test
 npm run build
@@ -45,3 +46,11 @@ walk.py giữ nguyên tuyến cũ. phase4.py kiểm tra tải lại từng bư�
 ## Giới hạn
 
 Một scene chứa cả nhà và phố. Các phòng phụ và hoạt ảnh còn ở mức procedural prototype. Chưa có mô hình GLB có rig, mô phỏng dây mềm, tìm đường động, streaming hoặc benchmark GPU thật. Collider xấp xỉ không bao phủ từng chi tiết trang trí. Dây và chi có thể cắt mép vật thể. Các bài test không chứng minh không có rò rỉ lâu dài, không đo bộ nhớ GPU. Các bộ đếm lấy mẫu khoảng 700 ms, số tam giác ước tính từ chỉ mục mesh đang hoạt động. Không tính dây dạng đường. Ready tính từ khởi tạo engine tới scene sẵn sàng, không bao gồm thời gian tải JS. Chưa xác nhận hiệu năng trên thiết bị di động. Không thay đổi backend hoặc quy tắc xác thực nhiệm vụ của máy chủ.
+
+## Phase 5 · Learning Engine
+
+Chạy `node prepare-learning.mjs` trước build. Script dùng Git lấy mã và nội dung của PR #19 ở commit 0d10d7c0020ac8f7141078e15ac85e80b40de3a2 vào checkout riêng tại `../.learning`. Không stage thư mục này. Dữ liệu TSV và voice lấy ở gốc repo. Không cần merge PR. Chỉ bài kiểm tra so sánh renderer cũ còn đọc game.js. Thử bản production bằng Playwright Python và Chromium với `python test/walk.py`, `python test/phase4.py`, `python test/phase5.py` và `python test/transitions.py`.
+
+Chín hành động dùng sáu mốc cũ. Challenge yêu cầu câu xin nước đầy đủ. Hệ thống lưu cả mức gợi ý và bằng chứng tự gõ, có hỗ trợ hoặc chọn mẫu. Không cộng XP. Giới hạn ghi mỗi snapshot 3 MiB UTF-8, còn phụ thuộc quota thực tế và bản sao. Nếu cảnh báo, giữ tab và xuất bản sao localStorage trước khi xóa dữ liệu. Bảo vệ tab cũ dựa trên so sánh snapshot trước ghi, chưa có khóa liên tab.
+
+IndexedDB maple-journey ghi từ theo vocabularyId và sự kiện theo eventId cho khách. Nhật ký localStorage giữ sự kiện tới khi transaction thành công. Không lưu câu nhập thô trong journal. Chỉ chạy trên trình duyệt đã nạp được ứng dụng, chưa cache trang để khởi động khi mất mạng. SyncCoordinator chỉ dùng transport giả trong kiểm thử. Chờ xác nhận bootstrap, revision/If-Match cho world state, ACK theo tài khoản và eventId, batch và xử lý 409 từ backend. Không tự gửi dữ liệu khách.
