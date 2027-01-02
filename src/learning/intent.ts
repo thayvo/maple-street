@@ -21,6 +21,16 @@ export const clean = (s: string) =>
     .replace(/[,.!?“”"]/g, " ")
     .trim()
     .replace(/\s+/g, " ");
+const conversational = (t: string) =>
+  clean(t)
+    .replace(/\b(i'm|i’m)\b/g, "i am")
+    .replace(/\b(he|it|that)'s\b/g, "$1 is")
+    .replace(/\b(they|we)'re\b/g, "$1 are")
+    .replace(/\b(i|we)'ll\b/g, "$1 will")
+    .replace(/\bfridge\b/g, "refrigerator")
+    .replace(/\bplease\b/g, "")
+    .trim()
+    .replace(/ +/g, " ");
 const patterns = {
   directions:
     /^(?:where is|how (?:do|can) i get to|could you direct me to) (?:the )?[a-z ]+$/,
@@ -89,7 +99,7 @@ export function assess(
       : intent === "introduce"
         ? safe && introduction.test(body) && !last.includes("?")
         : intent === "script"
-          ? models.some((a) => clean(a) === raw)
+          ? models.some((a) => conversational(a) === conversational(text))
           : !neg &&
             patterns[intent].test(body) &&
             (!entity || (" " + body + " ").includes(" " + clean(entity) + " "));

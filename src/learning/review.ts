@@ -93,6 +93,7 @@ export class ReviewEngine {
     const c = this.data.cards.find((x) => x.questionId === e.questionId);
     if (!c) throw Error("Unknown card");
     if (
+      e.kind === "hint" ||
       this.data.metrics.some((m) => m.eventId === e.eventId) ||
       ["pending-evaluation", "open-response-practiced"].includes(e.status)
     )

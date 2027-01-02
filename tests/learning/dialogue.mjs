@@ -198,3 +198,15 @@ for (const [intent, input] of Object.entries({
   appointment: "Can I book an appointment for Friday?",
 }))
   test(intent, () => assert.ok(assess(intent, input).taskCompletion));
+test("legacy side prompts give directions without granting water", () => {
+  const a = answer("Mia", "Where is the park?");
+  assert.match(a.line, /right/);
+  assert.equal(a.step, undefined);
+});
+test("script accepts polite variant and expanded contraction", () => {
+  const d = bridge.startDialogue("dialogue.kitchen");
+  assert.equal(d.reply("Please put it in the fridge.", "1", "1").retry, false);
+  const result = d.reply("They are in the cupboard.", "2", "2");
+  assert.ok(result.practiceFinished);
+  assert.equal(bridge.exportLearningEvent(result.event).kind, "answer");
+});

@@ -24,19 +24,37 @@ export function answer(
   const mia = speaker === "Mia";
   if (!mia && speaker !== "Sam") throw Error("Unknown speaker");
   const d = assess(mia ? "water" : "introduce", text, mode);
+  const side =
+    /^(?:hi|hello|hey)\b/i.test(text.trim()) && !d.taskCompletion
+      ? ["Hello!", "Xin chào!"]
+      : /^where is the park[?!.]*$/i.test(text.trim())
+        ? [
+            "The park is just past the café, to the right.",
+            "Công viên nằm bên phải, ngay qua quán.",
+          ]
+        : /^how do i get home[?!.]*$/i.test(text.trim())
+          ? [
+              "Head left. Look for the blue house.",
+              "Đi về bên trái và tìm ngôi nhà màu xanh.",
+            ]
+          : undefined;
   return {
     ...d,
     hintLevel,
-    line: d.taskCompletion
-      ? mia
-        ? "Of course! Here’s some water for your dog."
-        : "Nice to meet you, Milo!"
-      : "Could you rephrase that?",
-    tr: d.taskCompletion
-      ? mia
-        ? "Được chứ! Nước cho cún của bạn đây."
-        : "Chào Milo, rất vui được gặp cậu!"
-      : d.feedback,
+    line:
+      side?.[0] ??
+      (d.taskCompletion
+        ? mia
+          ? "Of course! Here’s some water for your dog."
+          : "Nice to meet you, Milo!"
+        : "Could you rephrase that?"),
+    tr:
+      side?.[1] ??
+      (d.taskCompletion
+        ? mia
+          ? "Được chứ! Nước cho cún của bạn đây."
+          : "Chào Milo, rất vui được gặp cậu!"
+        : d.feedback),
     ...(d.taskCompletion ? { step: mia ? 2 : 3 } : {}),
   };
 }
@@ -162,12 +180,16 @@ export function createJourney(
       d.active?.viewHint(l, a, e),
     retryAnswer: (d: DialogueEngine) => d.active?.retry(),
     exportLearningEvent: ({
+      kind,
+      schemaVersion,
       eventId,
       attemptId,
       questionId,
       hintLevel,
       status,
     }: LearningEvent) => ({
+      kind,
+      schemaVersion,
       eventId,
       attemptId,
       questionId,

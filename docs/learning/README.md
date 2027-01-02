@@ -1,12 +1,16 @@
 # Maple Street · Learning 1.0.0
 
+## Phases 5–7
+
+See [Journey](Journey.md), [review and events](Review.md), [pilot review](Pilot.md) and [studio](Studio.md) for current interfaces. Dialogue scoring distinguishes intent, exact and open responses. The pilot has undergone author review only. Legacy mappings have been checked against the pinned Journey fixture. Use event.kind to separate hint previews from answer submissions.
+
 ## Run from repository root
 
 Use Node 24 and TypeScript 5.8+ on PATH. Tested with Node 24.24 and tsc 7.1.2 installed outside the project. No root package changes.
 
 ```sh
 tsc -p tests/learning/tsconfig.json
-node --test tests/learning/check.mjs
+node --test tests/learning/*.mjs
 ```
 
 The check file also shows the complete loader. Use ContentRepository from src/learning/repository.ts with UTF-8 strings. Supply parts from vocabulary/part-00.tsv through part-08.tsv and ielts from ielts.tsv. Supply local from content/vocabulary/local.tsv, pilot from content/sentences/pilot.txt, dialogues from content/dialogues/pilot.txt, paths from content/objects/paths.txt, speaking from content/ielts/speaking.txt, chains and milo from content/quests/*.txt. A Vite host may load these as raw text. Build once and reuse. The learning modules never read files or browser APIs.
@@ -17,7 +21,7 @@ Migration runs on load. The 4,980 dictionary entries retain their attribution in
 
 Use legacy.get(savedName) for original spelling or vocab(name) for case normalization. Original and pilot sense IDs are distinct even when meanings overlap. For example litter has an animal sense and a separate waste sense. Keep the original intact. Do not replace saved words with every new item. There are 5,029 headwords and the old save cap is 5,000.
 
-Pilot rows use headword, Vietnamese target gloss and three sentences separated by pipes. An asterisk inserts the headword. Headings set the topic. A sentence text edit can change its derived ID. Freeze IDs or supply an alias migration before editing published sentences. Never use array position as a saved ID. Original entries pass structural checks only. Pilot review is pending, including IPA, semantic duplication, idiomatic usage and translations. No 24,000 template variants included. Track automated, unreviewed, language-reviewed and needs-revision separately. Only approved evidence should count toward the long-term target.
+Pilot rows use headword, Vietnamese target gloss and three sentences separated by pipes. An asterisk inserts the headword. Headings set the topic. A sentence text edit can change its derived ID. Freeze IDs or supply an alias migration before editing published sentences. Never use array position as a saved ID. Original entries pass structural checks only. Independent pilot review is pending, including IPA, semantic duplication, idiomatic usage and translations. No 24,000 template variants included. Track automated, unreviewed, language-reviewed and needs-revision separately. Only approved evidence should count toward the long-term target.
 
 ## AI 1 integration
 

@@ -131,3 +131,11 @@ test("outbox reload, idempotence and profile isolation", () => {
   a.append(event("1"));
   assert.equal(b.pending().length, 0);
 });
+test("model preview is not a second answer", () => {
+  const r = new ReviewEngine();
+  r.see(info, 0);
+  r.record({ ...event("preview", "model-answer-viewed", 5), kind: "hint" }, 1);
+  r.record({ ...event("submit", "model-answer-viewed", 5), kind: "answer" }, 2);
+  assert.equal(r.stats("week").attempts, 1);
+  assert.equal(r.stats("week").independent, 0);
+});

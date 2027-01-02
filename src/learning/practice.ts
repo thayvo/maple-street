@@ -105,6 +105,7 @@ export class AnswerEvaluator {
   }
 }
 export type LearningEvent = {
+  kind?: "hint" | "answer";
   eventId: string;
   attemptId: string;
   questionId: string;
@@ -142,6 +143,7 @@ export class ExerciseEngine {
     if (!attemptId.trim() || !eventId.trim()) throw Error("Missing id");
     const text = this.hint(level);
     this.sink.append({
+      kind: "hint",
       attemptId,
       eventId,
       contentVersion,
@@ -172,6 +174,7 @@ export class ExerciseEngine {
       ? assess(q.intent, input, this.mode, q.answers, q.entity)
       : undefined;
     const event: LearningEvent = {
+      kind: "answer",
       eventId,
       attemptId,
       questionId: q.questionId,

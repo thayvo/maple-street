@@ -40,6 +40,7 @@ export class PersistentOutbox implements EventSink {
   }
   append(e: LearningEvent) {
     const {
+      kind,
       eventId,
       attemptId,
       questionId,
@@ -57,6 +58,7 @@ export class PersistentOutbox implements EventSink {
       senseId,
     } = this.context;
     this.db.insertOnce(this.profile, {
+      kind,
       eventId,
       attemptId,
       questionId,
