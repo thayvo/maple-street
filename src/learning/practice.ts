@@ -1,3 +1,4 @@
+import { assess, type Intent, type Mode } from "./intent.ts";
 import {
   contentVersion,
   schemaVersion,
@@ -13,6 +14,8 @@ export type Question = {
   feedback: string;
   explanation: string;
   open?: boolean;
+  intent?: Intent;
+  entity?: string;
 };
 export type Dialogue = { dialogueId: string; role: string; turns: Question[] };
 export type Exercise = {
@@ -80,19 +83,20 @@ export class HintEngine {
         : q.hints[level - 1];
   }
 }
-const norm = (s: string) =>
-  s
-    .normalize("NFC")
-    .toLowerCase()
-    .replace(/[’]/g, "'")
-    .replace(/[,!?."“”]+/g, " ")
-    .trim()
-    .replace(/\s+/g, " ");
+const exact = (value: string) =>
+  value.normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ");
 export class AnswerEvaluator {
-  evaluate(q: Question, input: string, hint: number) {
-    if (!norm(input)) return "retry-required";
+  evaluate(q: Question, input: string, hint: number, mode: Mode = "practice") {
+    if (!input.trim()) return "retry-required";
     if (q.open) return "open-response-practiced";
-    if (!q.answers.some((a) => norm(a) === norm(input))) return "incorrect";
+    if (q.intent) {
+      const decision = assess(q.intent, input, mode, q.answers, q.entity);
+      if (!decision.taskCompletion)
+        return decision.communicationSuccess === null
+          ? "pending-evaluation"
+          : "retry-required";
+    } else if (!q.answers.some((a) => exact(a) === exact(input)))
+      return "incorrect";
     return hint === 5
       ? "model-answer-viewed"
       : hint
@@ -120,9 +124,16 @@ export class OfflineQueue implements EventSink {
 }
 export class ExerciseEngine {
   private level = 0;
+  private mode: Mode;
   private sink: EventSink;
   readonly question: Question;
-  constructor(question: Question, sink: EventSink, previousLevel = 0) {
+  constructor(
+    question: Question,
+    sink: EventSink,
+    previousLevel = 0,
+    mode: Mode = "practice",
+  ) {
+    this.mode = mode;
     this.question = question;
     this.sink = sink;
     this.hint(previousLevel);
@@ -156,7 +167,10 @@ export class ExerciseEngine {
   submit(input: string, attemptId: string, eventId: string) {
     if (!attemptId.trim() || !eventId.trim()) throw Error("Missing id");
     const q = this.question,
-      status = new AnswerEvaluator().evaluate(q, input, this.level);
+      status = new AnswerEvaluator().evaluate(q, input, this.level, this.mode);
+    const assessment = q.intent
+      ? assess(q.intent, input, this.mode, q.answers, q.entity)
+      : undefined;
     const event: LearningEvent = {
       eventId,
       attemptId,
@@ -167,15 +181,21 @@ export class ExerciseEngine {
       schemaVersion,
     };
     this.sink.append(event);
-    const retry = status === "incorrect" || status === "retry-required";
+    const retry =
+      status === "pending-evaluation" ||
+      status === "incorrect" ||
+      status === "retry-required";
     return {
       event,
       retry,
-      feedback: retry
-        ? q.feedback
-        : q.open
-          ? "Đã luyện tập. Chưa đánh giá nội dung."
-          : q.explanation,
+      assessment,
+      feedback:
+        assessment?.feedback ??
+        (retry
+          ? q.feedback
+          : q.open
+            ? "Đã luyện tập. Chưa đánh giá nội dung."
+            : q.explanation),
       vi: q.vi,
     };
   }
@@ -184,14 +204,53 @@ export class DialogueEngine {
   private turns: Question[];
   private sink: EventSink;
   private current?: ExerciseEngine;
-  constructor(d: Dialogue, sink: EventSink) {
-    this.turns = [...d.turns];
-    this.sink = sink;
-    this.next();
+  private mode: Mode;
+  private id: string;
+  snapshot() {
+    return {
+      dialogueId: this.id,
+      mode: this.mode,
+      questionId: this.active?.question.questionId ?? null,
+      hintLevel: this.active?.retry().hintLevel ?? 0,
+      contentVersion,
+    };
   }
-  private next() {
+  constructor(
+    d: Dialogue,
+    sink: EventSink,
+    mode: Mode = "practice",
+    resume?: {
+      dialogueId: string;
+      questionId: string | null;
+      hintLevel: number;
+      contentVersion: string;
+      mode: Mode;
+    },
+  ) {
+    this.id = d.dialogueId;
+    this.mode = resume?.mode ?? mode;
+    if (
+      resume &&
+      (resume.dialogueId !== this.id ||
+        resume.contentVersion !== contentVersion)
+    )
+      throw Error("Stale dialogue");
+    const index = resume
+      ? resume.questionId === null
+        ? d.turns.length
+        : d.turns.findIndex((q) => q.questionId === resume.questionId)
+      : 0;
+    if (index < 0) throw Error("Missing turn");
+
+    this.turns = d.turns.slice(index);
+    this.sink = sink;
+    this.next(resume?.hintLevel);
+  }
+  private next(level = 0) {
     const q = this.turns.shift();
-    this.current = q ? new ExerciseEngine(q, this.sink) : undefined;
+    this.current = q
+      ? new ExerciseEngine(q, this.sink, level, this.mode)
+      : undefined;
   }
   get active() {
     return this.current;
@@ -215,6 +274,12 @@ export function readDialogues(text: string) {
       row.split("|");
     const d = list.at(-1)!;
     d.turns.push({
+      intent:
+        key === "water"
+          ? "water"
+          : key === "introduce" || key === "name"
+            ? "introduce"
+            : "script",
       questionId: "question." + d.dialogueId + "." + key,
       prompt,
       vi,
