@@ -33,6 +33,12 @@ static class Accounts
 
     internal static void MapEndpoints(WebApplication app)
     {
+        var auth=app.MapGroup("/api/v1/auth");
+        auth.MapPost("/register",Register).RequireRateLimiting("credentials");
+        auth.MapPost("/login",Login).RequireRateLimiting("credentials");
+        auth.MapPost("/password",ChangePassword).RequireRateLimiting("credentials");
+        auth.MapPost("/logout",Logout);
+        auth.MapGet("/me",(HttpContext h)=>Results.Ok(new{username=h.User.Identity?.Name}));
         app.MapGet("/api/me", (HttpContext ctx) => Results.Ok(new { username = ctx.User.Identity?.Name }));
         app.MapPost("/api/register", Register).RequireRateLimiting("credentials");
         app.MapPost("/api/login", Login).RequireRateLimiting("credentials");

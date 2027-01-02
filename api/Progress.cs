@@ -19,6 +19,16 @@ static partial class Progress
         });
         string Id(HttpContext h)=>h.User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         Task<object> With(HttpContext h,Func<Store,Task<object>> action)=>Write(source,Id(h),action);
+        Configure(app.Configuration);
+        api.MapGet("/learning/statistics",(HttpContext h,MySqlDataSource _)=>With(h,async s=>
+            (await s.Rows("SELECT COUNT(*) attempts,COUNT(IF(status LIKE 'correct-%',1,NULL)) correct,COUNT(IF(status='incorrect',1,NULL)) incorrect FROM learning_attempts WHERE player=@p"))[0]));
+        api.MapGet("/quests",(HttpContext h,MySqlDataSource _)=>With(h,async s=>new object[]{
+            await Journey.Milo(s),await Quest(s,"daily"),await Quest(s,"weekly"),await Quest(s,"monthly")}));
+        api.MapPost("/quests/{id}/claim",(HttpContext h,string id,ClaimInput input)=>With(h,s=>
+            Quest(s,id,input.PeriodKey??throw new Rejected(400,"periodKey"))));
+        api.MapGet("/leaderboards",(HttpContext h,string? period,int? limit,int? offset)=>With(h,s=>Board(s,period??"all",limit??50,offset??0)));
+        api.MapPost("/auth/logout-others",(HttpContext h,MySqlDataSource _)=>With(h,async s=>
+            new{revoked=await s.Run("DELETE FROM account_sessions WHERE player=@p AND id<>@a0",h.User.FindFirstValue("session_id"))}));
         api.MapGet("/profile",(HttpContext h)=>new{playerId=Id(h),username=h.User.Identity!.Name,passwordRecoveryEnabled=false});
         api.MapGet("/worlds/maple/state",(HttpContext h,MySqlDataSource _)=>With(h,async s=>await Journey.Restore(s)));
         api.MapPut("/worlds/maple/state",(HttpContext h,World w)=>With(h,s=>Journey.Move(s,w)));

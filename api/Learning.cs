@@ -92,7 +92,7 @@ static partial class Progress
             VALUES(@p,@a0,@a1,@a2,@a3,@a4,@a5,@a6,@a7,@a8,@a9,@now)
             """,e.AttemptId,e.EventId,e.EventType,q,word,e.SessionId,hint,e.Status,status,e.OccurredAt?.UtcDateTime);
         if(word!=null)await Touch(s,word,sense,false);
-        int xp=0;
+        int xp=await Score(s,e,word,sense,q,status);
         return new{result=new{status,xp}};
     });
 
