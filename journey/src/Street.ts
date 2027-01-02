@@ -24,20 +24,26 @@ export function street(w: World) {
     face.material = material;
     return face;
   }
-  box("93bf61", 4, -0.12, 4, 120, 0.2, 100);
+  w.mark("Lawn", box("93bf61", 4, -0.12, 4, 120, 0.2, 100));
+  w.targets.get("Lawn")!.set(1.56, 0, 5.36);
   box("56616e", 3, -0.065, 13, 90, 0.13, 6);
   for (let x = -33; x < 39; x += 3) {
     box("ffce69", x, 0.01, 13, 1.62, 0.016, 0.104);
-    for (const z of [8.86, 17.14])
-      box("dfd6be", x, 0.002, z, 2.97, 0.035, 2.28);
+    for (const z of [8.86, 17.14]) {
+      const tile = box("dfd6be", x, 0.002, z, 2.97, 0.035, 2.28);
+      if (x === 0 && z < 10) w.mark("Sidewalk", tile);
+    }
   }
   for (let z = 10.5; z < 16; z += 0.82)
     box(white, 12, 0.02, z, 2.3, 0.024, 0.42);
   box("e9d9be", 0, 0.002, 6, 2, 0.025, 4);
   for (const x of [-10, 22]) w.block(x, 4, 0.2, 42);
-  for (const z of [-8, 19]) w.block(6, z, 34, 0.2);
-  for (const x of [-7, -5, -3, 3, 5, 7, 9, 11]) {
-    for (const y of [0.36, 0.79]) box(white, x, y, 6.6, 2, 0.11, 0.1);
+  for (const z of [-13, 19]) w.block(6, z, 34, 0.2);
+  for (const x of [-3, 3, 5, 7, 9, 11]) {
+    for (const y of [0.36, 0.79]) {
+      const rail = box(white, x, y, 6.6, 2, 0.11, 0.1);
+      if (x === 3 && y > 0.5) w.mark("Fence", rail);
+    }
     for (const dx of [-0.8, -0.3, 0.2, 0.7])
       post(white, x + dx, 0.53, 6.6, 0.16, 1.07);
     w.block(x, 6.6, 2, 0.15, 1.08);
@@ -66,8 +72,8 @@ export function street(w: World) {
   w.mark("Mailbox", mail, 1.3);
   w.block(1.75, 7.33, 0.49, 0.72, 1.2);
   for (const [x, z] of [
-    [-6, 6],
-    [-7, -3],
+    [-4.68, 5.47],
+    [-8, -7],
     [14, 4],
     [18, 5],
     [19, 10],
@@ -126,7 +132,7 @@ export function street(w: World) {
     }
   }
   for (const [x, z, pickup] of [
-    [-5, 11, true],
+    [-7.17, 0.64, true],
     [6, 15, false],
   ] as const) {
     const car = w.group(x, 0, z),
@@ -155,7 +161,10 @@ export function street(w: World) {
       }
     }
     w.mark(pickup ? "Pickup truck" : "Car", car, 1);
-    w.block(x, z, 4.48, 1.99, 1.78);
+    if (pickup) {
+      car.rotation.y = -Math.PI / 2;
+      w.block(x, z, 1.99, 4.48, 1.78);
+    } else w.block(x, z, 4.48, 1.99, 1.78);
   }
   post("344b50", 11, 1.45, 7.27, 0.105, 2.9);
   sign("MAPLE ST", 11, 2.68, 7.27, 2.45);

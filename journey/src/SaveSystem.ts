@@ -18,7 +18,7 @@ export type Save = {
   completed: string[];
   pose?: Pose;
 };
-export const inside = (p: Point) => Math.abs(p.x) < 5 && p.z < 4 && p.z > -5;
+export const inside = (p: Point) => Math.abs(p.x) < 5 && p.z < 4 && p.z > -11;
 export function spawn(stage: number): Pose {
   const [x, z] = [
     [0, -1],
@@ -49,7 +49,7 @@ function point(p: Point) {
     Number.isFinite(p.z) &&
     p.x > -10 &&
     p.x < 22 &&
-    p.z > -8 &&
+    p.z > -13 &&
     p.z < 19
   );
 }

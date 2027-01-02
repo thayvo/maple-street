@@ -21,12 +21,14 @@ export function home(w: World) {
       0.1,
       0.496,
     );
-  wall(0, -5, 10, 0.18);
+  wall(0, -5, 3.85, 0.18);
+  for (const x of [-4.3, 4.3]) wall(x, -5, 1.4, 0.18);
   for (const i of [-1, 1]) {
     wall(i * 5, -0.5, 0.18, 9);
     wall(i * 3.08, 4, 3.84, 0.18);
     for (const z of [3.89, 4.11]) {
-      box("bce4ea", i * 3.15, 1.77, z, 1.88, 1.51, 0.07);
+      const Window = box("bce4ea", i * 3.15, 1.77, z, 1.88, 1.51, 0.07);
+      if (i === -1 && z < 4) w.mark("Window", Window);
       for (const dx of [-0.94, 0, 0.94])
         box(cream, i * 3.15 + dx, 1.77, z, 0.09, 1.65, 0.12);
       for (const dy of [-0.76, 0, 0.76])
@@ -47,12 +49,23 @@ export function home(w: World) {
   // Woven rug and sofa
   oval("b9523d", -0.73, 0.021, -0.88, 4.48, 0.018, 3.3);
   oval("ed9260", -0.73, 0.032, -0.88, 4.19, 0.018, 3.04);
-  oval("c8553f", -0.73, 0.043, -0.88, 3.96, 0.018, 2.83);
-  box("164c59", -4, 0.43, -0.6, 1.26, 0.61, 3.1);
+  const Carpet = oval("c8553f", -0.73, 0.043, -0.88, 3.96, 0.018, 2.83);
+  if (true) w.mark("Carpet", Carpet);
+  const Sofa = box("164c59", -4, 0.43, -0.6, 1.26, 0.61, 3.1);
+  if (true) w.mark("Sofa", Sofa);
   box("226576", -4.56, 0.92, -0.6, 0.3, 0.91, 3.25);
   for (const i of [-1, 1]) {
     oval("489498", -3.96, 0.72, -0.6 + i * 0.74, 1.27, 0.29, 1.67);
-    oval("f0b748", -4.22, 1.07, -0.6 + i * 0.88, 0.51, 0.76, 0.77);
+    const Cushion = oval(
+      "f0b748",
+      -4.22,
+      1.07,
+      -0.6 + i * 0.88,
+      0.51,
+      0.76,
+      0.77,
+    );
+    if (i === 1) w.mark("Cushion", Cushion);
   }
   w.block(-4, -0.6, 1.35, 3.2, 1.4);
   post("b86a47", -3.82, 0.32, 2.46, 0.63, 0.61);
@@ -66,6 +79,7 @@ export function home(w: World) {
       1.17,
       0.34,
     ).rotation.z = -0.63 * Math.sin(i);
+  w.block(-3.82, 2.46, 0.67, 0.67, 1.6);
   w.mark("Plant", w.scene.meshes.at(-1)!);
   // Kitchen cabinetry
   for (let i = 0; i < 5; i++) {
@@ -74,7 +88,8 @@ export function home(w: World) {
     box(cream, 3.84, 0.77, z, 0.08, 0.08, 0.43);
     box(cream, 4.34, 1.03, z, 1.22, 0.11, 1.14);
     box(wood, 4.65, 2.24, z, 0.51, 0.91, 1.1);
-    box("e6a567", 4.37, 2.24, z, 0.07, 0.79, 0.98);
+    const Cabinet = box("e6a567", 4.37, 2.24, z, 0.07, 0.79, 0.98);
+    if (i === 1) w.mark("Cabinet", Cabinet);
   }
   w.block(4.35, -0.17, 1.28, 5.73, 1.12);
   const fridge = box("9ddfd6", 3.2, 1.14, 3.26, 1.22, 2.28, 1.13);

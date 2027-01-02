@@ -8,6 +8,8 @@ import { CreateLines } from "@babylonjs/core/Meshes/Builders/linesBuilder";
 import { World, distance, type Target } from "./World";
 import { human, puppy } from "./Actors";
 import { street } from "./Street";
+import { furnish, annex } from "./Furnishings";
+import { yard } from "./Yard";
 import { home } from "./Home";
 import {
   CharacterController,
@@ -51,6 +53,9 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
   const world = new World(scene);
   home(world);
   street(world);
+  furnish(world);
+  annex(world);
+  yard(world);
   world.batchScenery();
   const hero = human(world, 0, -1, "ffb432", "452835", "efa776"),
     dog = puppy(world);
@@ -174,7 +179,7 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
       );
     const goal = ids.miloSteps[events.stage] as Target | undefined;
     near = interaction.near(p, goal ?? "");
-    const inside = Math.abs(p.x) < 5 && p.z < 4 && p.z > -5;
+    const inside = inHouse(p);
     const waypoint =
       goal &&
       ((inside && events.stage >= 1 && events.stage <= 4) ||

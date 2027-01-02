@@ -9,13 +9,14 @@ import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder"
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import ids from "../ids.json";
 
-export type Target = keyof typeof ids.objects | "Milo";
+export type Target = string;
 export type Point = { x: number; z: number };
 export const distance = (a: Point, b: Point) =>
   Math.hypot(a.x - b.x, a.z - b.z);
 export class World {
   materials = new Map<string, StandardMaterial>();
   solids: { x: number; z: number; w: number; d: number; h: number }[] = [];
+  roots = new Map<Target, TransformNode>();
   targets = new Map<Target, Vector3>();
   constructor(public scene: Scene) {}
   group(x: number, y: number, z: number, parent?: TransformNode) {
@@ -129,13 +130,18 @@ export class World {
     for (const meshes of groups.values()) {
       if (meshes.length > 1) Mesh.MergeMeshes(meshes, true, true);
     }
-    for (const mesh of this.scene.meshes) mesh.freezeWorldMatrix();
+    for (const mesh of this.scene.meshes)
+      if (!mesh.parent && !mesh.metadata) mesh.freezeWorldMatrix();
   }
   mark(name: Target, n: TransformNode, y = 0) {
-    n.metadata = {
-      name,
-      id: name === "Milo" ? "companion.milo" : ids.objects[name],
-    };
+    this.roots.set(name, n);
+    const alias = name.toLowerCase();
+    const id =
+      (ids.objects as Record<string, number>)[name] ??
+      (name === "Milo"
+        ? "companion.milo"
+        : "maple." + alias.replaceAll(" ", "-"));
+    n.metadata = { objectId: id, vocabularyId: null, lookup: alias, name, id };
     this.targets.set(name, n.position.add(new Vector3(0, y, 0)));
   }
   block(x: number, z: number, w: number, d: number, h = 3.5) {

@@ -348,7 +348,7 @@ function App() {
             ) : (
               <>
                 <h2>{label(panel)}</h2>
-                {card(panel)}
+                {entry ? card(panel) : <small>Khám phá · {panel}</small>}
                 {panel === "Bowl" && stage === 5 && (
                   <button
                     onClick={() => {
