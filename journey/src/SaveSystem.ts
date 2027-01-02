@@ -3,6 +3,7 @@ export const key = "mapleJourney.preview.v1",
   backup = key + ".backup";
 export type Point = { x: number; z: number };
 export type Pose = {
+  trail?: Point[];
   player: Point;
   rotation: number;
   location: "home" | "street";
@@ -57,6 +58,10 @@ function validPose(p: Pose) {
   const c = p?.camera;
   return (
     point(p?.player) &&
+    (p.trail === undefined ||
+      (Array.isArray(p.trail) &&
+        p.trail.length <= 300 &&
+        p.trail.every(point))) &&
     point(p.milo) &&
     point(p.safeSpawn) &&
     Number.isFinite(p.rotation) &&

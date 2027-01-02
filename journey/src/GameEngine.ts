@@ -6,7 +6,7 @@ import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
 import { CreateLines } from "@babylonjs/core/Meshes/Builders/linesBuilder";
 import { World, distance, type Target } from "./World";
-import { human, puppy } from "./Actors";
+import { human, puppy, Trail } from "./Actors";
 import { street } from "./Street";
 import { furnish, annex } from "./Furnishings";
 import { yard } from "./Yard";
@@ -79,6 +79,10 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
   Object.assign(cam, saved.camera);
   let safeSpawn = pos;
   const coords = (v: Vector3) => ({ x: v.x, z: v.z });
+  const trail = new Trail();
+  trail.points = (saved.trail ?? []).map((a) => new Vector3(a.x, 0, a.z));
+  let reachUntil = 0,
+    seated = false;
   function snapshot(): Pose {
     if (!world.blocked(p.x, p.z, 0.39) && Math.abs(p.z - 4) > 0.6)
       safeSpawn = coords(p);
@@ -86,6 +90,7 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
       player: coords(p),
       rotation: hero.p.rotation.y,
       milo: coords(dp),
+      trail: trail.points.map(coords),
       location: inHouse(p) ? "home" : "street",
       safeSpawn,
       camera: {
@@ -109,12 +114,12 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
   }
   const rope = CreateLines(
     "leash",
-    { points: [p, dp], updatable: true },
+    { points: Array.from({ length: 11 }, () => p.clone()), updatable: true },
     scene,
   );
   rope.color = new Color3(0.18, 0.13, 0.1);
   rope.isPickable = false;
-  const path: Vector3[] = [];
+
   let near: Target | undefined,
     time = 0,
     lastStatus = "",
@@ -124,30 +129,29 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
     const heading = player.move(dt, cam.yaw);
     if (heading !== null) hero.p.rotation.y = heading;
     hero.p.position.copyFrom(p);
-    hero.legs.forEach(
-      (leg, i) =>
-        (leg.rotation.x =
-          heading === null ? 0 : Math.sin(time * 12 + i * Math.PI) * 0.46),
+    hero.animate(
+      time,
+      dt,
+      heading !== null,
+      player.keys.has("shift"),
+      time < reachUntil,
+      seated,
     );
     if (p.z > 4.36) wasOutside = true;
     if (wasOutside && p.z < 3.64 && Math.abs(p.x) < 1.17) {
       wasOutside = false;
       if (events.stage === 4) events.returnHome();
     }
-    if (events.stage > 0) {
-      if (!path.length || distance(p, path[path.length - 1]) > 0.105)
-        path.push(p.clone());
-      if (path.length > 9) {
-        const aim = path[0],
-          v = aim.subtract(dp);
-        dog.p.rotation.y = Math.atan2(v.x, v.z);
-        dp.addInPlace(
-          v.scale(Math.min(1, (dt * 7) / Math.max(0.001, v.length()))),
-        );
-        if (distance(dp, aim) < 0.03) path.shift();
-      }
-    } else path.length = 0;
-    dog.tail.rotation.z = Math.sin(time * 10) * 0.48;
+    const bowl = world.targets.get("Bowl")!;
+    const finish = events.stage === 6;
+    const stop = new Vector3(bowl.x - 0.63, 0, bowl.z);
+    const aim = finish ? stop : p;
+    const motion =
+      events.stage > 0 ? trail.follow(world, dp, aim, dt, finish) : undefined;
+    const drink = finish && distance(dp, stop) < 0.13;
+    if (drink) dog.p.rotation.y = Math.PI / 2;
+    else if (motion) dog.p.rotation.y = motion.yaw;
+    dog.animate(dt, time, motion?.speed ?? 0, drink);
     world.targets.get("Milo")!.set(dp.x, 0.61, dp.z);
   }
   function draw() {
@@ -169,10 +173,13 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
       CreateLines(
         "leash",
         {
-          points: [
-            p.add(new Vector3(0.25, 0.79, 0)),
-            dp.add(new Vector3(0, 0.5, 0)),
-          ],
+          points: Array.from({ length: 11 }, (_, i) => {
+            const t = i / 10,
+              a = Vector3.Lerp(p, dp, t);
+            a.x += 0.28 * Math.cos(hero.p.rotation.y) * (1 - t);
+            a.y = 0.83 - 0.32 * t - 0.27 * Math.sin(Math.PI * t);
+            return a;
+          }),
           instance: rope,
         },
         scene,
@@ -204,7 +211,10 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
   const ac = new AbortController(),
     options = { signal: ac.signal };
   const use = (target = near) => {
-    if (target && !events.paused) events.interact(target);
+    if (target && !events.paused) {
+      reachUntil = time + 0.7;
+      events.interact(target);
+    }
   };
   const clear = () => player.keys.clear();
   window.addEventListener("pagehide", checkpoint, options);
@@ -294,7 +304,8 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
       cam.pitch = 0.31;
       wasOutside = false;
       clear();
-      path.length = 0;
+      trail.points.length = 0;
+      seated = false;
     },
     dispose() {
       ac.abort();
