@@ -850,6 +850,24 @@ components:
           type: string
           format: date-time
           nullable: true
+        objectives:
+          type: array
+          items:
+            type: object
+            properties:
+              actionId:
+                type: string
+              type:
+                type: string
+              targetId:
+                type: string
+              sceneId:
+                type: string
+              status:
+                type: string
+              dialogueId:
+                type: string
+                nullable: true
       required:
       - questId
       - currentStage
@@ -966,6 +984,9 @@ components:
       - eventType
       - schemaVersion
       - contentVersion
+      description: attemptId required except SaveVocabulary and ViewMeaning. Supply
+        vocabularyId for bookmarks, questionId for closed items, dialogueId and ordered
+        answers for dialogues. See README.md for evidence rules.
       additionalProperties: false
       example:
         eventType: AnswerQuestion
@@ -1125,6 +1146,16 @@ components:
       - positionZ
       - rotation
       - saveVersion
+      example:
+        worldId: maple
+        worldVersion: 1
+        saveVersion: 0
+        districtId: maple
+        sceneId: street
+        positionX: 0
+        positionY: 0
+        positionZ: 7
+        rotation: 3.14159
     GuestPreview:
       type: object
       properties:
