@@ -4,9 +4,15 @@ import { createRoot } from "react-dom/client";
 import "@fontsource-variable/nunito";
 import "./style.css";
 import { start, type Bridge } from "./GameEngine";
-import { learning } from "./Learning";
+import {
+  learning,
+  modeMap,
+  openTurn,
+  connectEvents,
+  vocabulary,
+} from "./Learning";
 import { modes, fresh, evidence, type Mode, type Attempt } from "./Attempts";
-const { entries, tasks, answer, suggestions, next } = learning;
+const { entries, tasks, answer, suggestions } = learning;
 import { restore, write, type Pose } from "./SaveSystem";
 import type { Target } from "./World";
 
@@ -14,6 +20,9 @@ const words = new Map(entries.map((e) => [e.name, e]));
 const label = (name: Target) =>
   name === "Milo" ? "Milo" : words.get(name)?.vi || name;
 const speaker = new Audio();
+connectEvents((e) =>
+  localStorage.setItem("journey.guest.event." + e.eventId, JSON.stringify(e)),
+);
 function App() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const game = useRef<ReturnType<typeof start> | null>(null);
@@ -40,6 +49,7 @@ function App() {
     report,
     interact: () => {},
     returnHome: () => {},
+    outside: () => {},
     status: (near, inside, meters, angle) => {
       setHud({ near, inside, meters, angle });
       setLoading("");
@@ -57,17 +67,25 @@ function App() {
     persist(game.current?.snapshot());
     setSave(state.current);
   }
-  function record(names: string[] = [], step?: number) {
+  function record(
+    names: string[] = [],
+    action?: string,
+    result?: ReturnType<typeof answer>,
+  ) {
     const current = state.current;
+    let quest;
+    try {
+      quest = learning.restoreMilo(current.stage, current.action);
+    } catch {
+      quest = learning.restoreMilo(current.stage);
+    }
+    if (action === "reset") quest = learning.restoreMilo(0);
+    else if (action)
+      quest = learning.evaluateQuestAction(quest, action, result);
     const updated = {
       ...current,
-      learning: step === -1 ? fresh(lesson.mode) : current.learning,
-      stage:
-        step === undefined
-          ? current.stage
-          : step === -1
-            ? 0
-            : next(current.stage, step),
+      ...quest,
+      learning: action === "reset" ? fresh(lesson.mode) : current.learning,
       words: [...current.words],
     };
     for (const name of names)
@@ -78,7 +96,7 @@ function App() {
         updated.words.push(name);
     state.current = updated;
     bridge.current.stage = updated.stage;
-    persist(step === -1 ? undefined : game.current?.snapshot());
+    persist(action === "reset" ? undefined : game.current?.snapshot());
     setSave(updated);
   }
   const house = game.current?.snapshot().house ?? initialHouse();
@@ -93,7 +111,7 @@ function App() {
             );
             return;
           }
-          if (finish) record([], 5);
+          if (finish) record([], "give-water");
           close();
         }}
       >
@@ -110,17 +128,39 @@ function App() {
     bridge.current.paused = true;
     setFeedback("");
     setPanel(name);
-    if (
-      (name === "Mia" || name === "Sam") &&
-      lesson.mode === "Beginner" &&
-      !lesson.seen.includes(name)
-    )
-      setLesson({ ...lesson, seen: [...lesson.seen, name] });
-    if (name === "Milo") record(["Dog", "Leash"]);
-    else if (words.get(name)?.ipa)
-      record([name], name === "Moss" ? 1 : undefined);
+    if (name === "Mia" || name === "Sam") {
+      const d = openTurn(name, lesson.mode, lesson.session);
+      if (d && stage === (name === "Mia" ? 2 : 3)) {
+        const attemptId =
+          (lesson.session?.dialogueId === d.snapshot().dialogueId &&
+            lesson.attemptId) ||
+          crypto.randomUUID();
+        const exposed =
+          lesson.mode === "Beginner" || lesson.seen.includes(name);
+        if (exposed && d.snapshot().hintLevel < 5)
+          learning.requestHint(d, 5, attemptId, crypto.randomUUID());
+        setLesson({
+          ...lesson,
+          attemptId,
+          session: d.snapshot(),
+          seen: exposed ? [...new Set([...lesson.seen, name])] : lesson.seen,
+        });
+      }
+    } else if (name === "Milo") record(["Dog", "Leash"], "meet-milo");
+    else if (vocabulary(name))
+      record(
+        [name],
+        name === "Moss"
+          ? "find-moss"
+          : name === "Bowl"
+            ? "find-bowl"
+            : undefined,
+      );
   };
-  bridge.current.returnHome = () => record(["Front door"], 4);
+  bridge.current.returnHome = () => record(["Front door"], "return-home");
+  bridge.current.outside = () => {
+    if (state.current.action !== "find-moss") record([], "walk-outside");
+  };
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
@@ -143,20 +183,57 @@ function App() {
   const entry = panel && words.get(panel);
   function reply(text: string, sample = false) {
     if (!panel || !text.trim()) return;
-    const result = answer(panel, text);
-    const kind = evidence(lesson, panel, sample);
-    if (result.step !== undefined && result.step === stage) {
-      setLesson({ ...lesson, [panel.toLowerCase()]: kind });
-      record([], result.step);
+    if (stage !== (panel === "Mia" ? 2 : 3)) {
+      setFeedback("Hãy theo dõi mục tiêu hiện tại để tiếp tục.");
+      return;
     }
-    const prefix =
-      kind === "sample"
-        ? "Câu mẫu"
-        : kind === "assisted"
-          ? "Gõ sau gợi ý"
-          : "Tự nhập";
-
-    setFeedback(prefix + " · " + result.line + " · " + result.tr);
+    const d = openTurn(panel, lesson.mode, lesson.session);
+    if (!d) return;
+    const attemptId = lesson.attemptId || crypto.randomUUID();
+    if (sample && d.snapshot().hintLevel < 5)
+      learning.requestHint(d, 5, attemptId, crypto.randomUUID());
+    const level = learning.retryAnswer(d)?.hintLevel ?? 0;
+    const result = answer(panel, text, modeMap[lesson.mode], level);
+    const submitted = learning.submitDialogueAnswer(
+      d,
+      text,
+      attemptId,
+      crypto.randomUUID(),
+    );
+    const kind = sample ? "sample" : level ? "assisted" : "typed";
+    const ok =
+      !submitted.retry &&
+      submitted.assessment?.taskCompletion &&
+      result.step === stage;
+    setLesson({
+      ...lesson,
+      session: ok ? undefined : d.snapshot(),
+      attemptId: undefined,
+      ...(ok ? { [panel.toLowerCase()]: kind } : {}),
+    });
+    if (ok)
+      record([], panel === "Mia" ? "request-water" : "introduce-milo", result);
+    setFeedback(
+      (sample ? "Câu mẫu" : level ? "Gõ sau gợi ý" : "Tự nhập") +
+        " · " +
+        result.line +
+        " · " +
+        result.tr +
+        (result.tr !== submitted.feedback ? " " + submitted.feedback : ""),
+    );
+  }
+  function reveal() {
+    if (!panel) return;
+    const d = openTurn(panel, lesson.mode, lesson.session);
+    if (!d) return;
+    const attemptId = lesson.attemptId || crypto.randomUUID();
+    learning.requestHint(d, 5, attemptId, crypto.randomUUID());
+    setLesson({
+      ...lesson,
+      attemptId,
+      session: d.snapshot(),
+      seen: [...lesson.seen, panel],
+    });
   }
   function card(name: string) {
     const item = words.get(name)!;
@@ -257,7 +334,7 @@ function App() {
         {stage === 6 && (
           <button
             onClick={() => {
-              record([], -1);
+              record([], "reset");
               game.current?.reset();
             }}
           >
@@ -367,6 +444,9 @@ function App() {
                 {entry.line}
                 <br />
                 <small>{entry.tr}</small>
+                {lesson.mode === "Challenge" && panel === "Mia" && (
+                  <p>Hãy dùng một câu xin nước đầy đủ.</p>
+                )}
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -387,13 +467,7 @@ function App() {
                   <button>Gửi</button>
                 </form>
                 {lesson.mode === "Practice" && !lesson.seen.includes(panel) ? (
-                  <button
-                    onClick={() =>
-                      setLesson({ ...lesson, seen: [...lesson.seen, panel] })
-                    }
-                  >
-                    Xem gợi ý
-                  </button>
+                  <button onClick={reveal}>Xem gợi ý</button>
                 ) : (
                   lesson.mode !== "Challenge" &&
                   suggestions(entry).map((t) => (
@@ -426,7 +500,7 @@ function App() {
                 {card("Leash")}
                 <button
                   onClick={() => {
-                    record([], 0);
+                    record([], "find-leash");
                     close();
                   }}
                 >

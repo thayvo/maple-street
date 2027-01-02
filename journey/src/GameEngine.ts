@@ -28,6 +28,7 @@ export interface Bridge {
   report: (v: string) => void;
   interact: (name: Target) => void;
   returnHome: () => void;
+  outside: () => void;
   status: (
     near: Target | undefined,
     inside: boolean,
@@ -150,7 +151,10 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
       time < reachUntil,
       seated,
     );
-    if (p.z > 4.36) wasOutside = true;
+    if (p.z > 4.36) {
+      wasOutside = true;
+      if (events.stage === 1) events.outside();
+    }
     if (wasOutside && p.z < 3.64 && Math.abs(p.x) < 1.17) {
       wasOutside = false;
       if (events.stage === 4) events.returnHome();

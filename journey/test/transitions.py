@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         return counts
     page.evaluate("""()=>{
       const bridge={stage:1,paused:false,checkpoint(){},report(v){window.metrics=v},
-       interact(){},status(){},returnHome(){}}
+       interact(){},status(){},returnHome(){},outside(){}}
       window.game=Journey.start(document.querySelector('canvas'),bridge)
       window.travel=(key,z)=>new Promise((resolve,reject)=>{
         game.keys.add(key);game.keys.add('shift')

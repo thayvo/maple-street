@@ -15,6 +15,7 @@ export type Pose = {
 };
 export type Save = {
   version: 2;
+  action?: string;
   learning?: Attempt;
   stage: number;
   words: string[];
@@ -112,6 +113,7 @@ export function parse(raw: string | null): Save | undefined {
     return {
       version: 2,
       stage: d.stage,
+      ...(typeof d.action === "string" ? { action: d.action } : {}),
       words: d.words,
       completed: d.completed ?? [],
       pose: d.pose,

@@ -104,7 +104,7 @@ def run(page):
     page.wait_for_selector('input[name=response]')
     assert not page.get_by_text('Xem gợi ý').count()
     assert not page.get_by_text('Could I get some water for Milo?').count()
-    page.keyboard.type('Some water please')
+    page.keyboard.type('Could I have some water for my dog?')
     page.keyboard.press('Enter')
     assert read()['stage']==3 and read()['learning']['mia']=='typed'
     print('Challenge OK')

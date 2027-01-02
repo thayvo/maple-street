@@ -4,6 +4,8 @@ export type Evidence = "typed" | "assisted" | "sample";
 export type Attempt = {
   mode: Mode;
   seen: string[];
+  session?: import("./Learning").Session;
+  attemptId?: string;
   mia?: Evidence;
   sam?: Evidence;
 };
