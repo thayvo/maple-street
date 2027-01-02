@@ -1,0 +1,146 @@
+{
+  "objects": {
+    "0": "Front door",
+    "1": "Moss",
+    "2": "Mailbox",
+    "3": "Pickup truck",
+    "4": "Car",
+    "5": "Coffee shop",
+    "6": "Bench",
+    "7": "Mia",
+    "8": "Sam",
+    "9": "Kettle",
+    "10": "Oven",
+    "11": "Fridge",
+    "12": "Window",
+    "13": "Sink",
+    "14": "Plant",
+    "15": "Jar",
+    "16": "Mug",
+    "17": "Stool",
+    "18": "Bowl",
+    "19": "Bread"
+  },
+  "districts": [
+    {
+      "legacyId": 0,
+      "name": "Maple Mall",
+      "staff": {
+        "0-0": "Lily",
+        "0-1": "Noah",
+        "0-2": "Ava",
+        "0-3": "Ethan"
+      }
+    },
+    {
+      "legacyId": 1,
+      "name": "BrightWorks",
+      "staff": {
+        "1-0": "Olivia",
+        "1-1": "Ben",
+        "1-2": "Zoe",
+        "1-3": "Henry"
+      }
+    },
+    {
+      "legacyId": 2,
+      "name": "Oak College",
+      "staff": {
+        "2-0": "Grace",
+        "2-1": "Lucas",
+        "2-2": "Ruby",
+        "2-3": "James"
+      }
+    },
+    {
+      "legacyId": 3,
+      "name": "Pine Clinic",
+      "staff": {
+        "3-0": "Leah",
+        "3-1": "Leo",
+        "3-2": "Rose",
+        "3-3": "Finn"
+      }
+    },
+    {
+      "legacyId": 4,
+      "name": "Bay Airport",
+      "staff": {
+        "4-0": "Emily",
+        "4-1": "Wyatt",
+        "4-2": "Freya",
+        "4-3": "Jack"
+      }
+    },
+    {
+      "legacyId": 5,
+      "name": "Lake Hotel",
+      "staff": {
+        "5-0": "Nora",
+        "5-1": "Owen",
+        "5-2": "Maya",
+        "5-3": "Luke"
+      }
+    },
+    {
+      "legacyId": 6,
+      "name": "Fresh Market",
+      "staff": {
+        "6-0": "Clara",
+        "6-1": "Adam",
+        "6-2": "Jade",
+        "6-3": "Ryan"
+      }
+    },
+    {
+      "legacyId": 7,
+      "name": "River Bank",
+      "staff": {
+        "7-0": "Ellie",
+        "7-1": "Dylan",
+        "7-2": "Isla",
+        "7-3": "Alex"
+      }
+    },
+    {
+      "legacyId": 8,
+      "name": "Willow Woods",
+      "staff": {
+        "8-0": "Aria",
+        "8-1": "Eli",
+        "8-2": "Lucy",
+        "8-3": "George"
+      }
+    },
+    {
+      "legacyId": 9,
+      "name": "Discovery Hall",
+      "staff": {
+        "9-0": "Hazel",
+        "9-1": "Mason",
+        "9-2": "Alice",
+        "9-3": "Isaac"
+      }
+    },
+    {
+      "legacyId": 10,
+      "name": "Union Station",
+      "staff": {
+        "10-0": "Chloe",
+        "10-1": "Jacob",
+        "10-2": "Sofia",
+        "10-3": "Aaron"
+      }
+    },
+    {
+      "legacyId": 11,
+      "name": "Summit Gym",
+      "staff": {
+        "11-0": "Amelia",
+        "11-1": "Kai",
+        "11-2": "Eva",
+        "11-3": "Logan"
+      }
+    }
+  ]
+}

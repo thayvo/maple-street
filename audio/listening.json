@@ -1,0 +1,105 @@
+[
+  {
+    "audioId": "audio.listening.part-1.ticket",
+    "questionId": "question.listening.ticket",
+    "part": 1,
+    "question": "How much does the student pay in dollars?",
+    "answer": "18",
+    "alternatives": [
+      "$18",
+      "eighteen",
+      "18 dollars",
+      "eighteen dollars"
+    ],
+    "distractor": "30",
+    "locatingSignal": "but students",
+    "paraphrase": "student fare",
+    "answerWindow": [
+      16280,
+      23070
+    ],
+    "explanationVi": "Giá thường là 30 đô la. Sinh viên có thẻ chỉ trả 18 đô la."
+  },
+  {
+    "audioId": "audio.listening.part-2.park",
+    "questionId": "question.listening.park",
+    "part": 2,
+    "question": "What time does the walk now start?",
+    "answer": "10:30",
+    "alternatives": [
+      "10.30",
+      "10:30 am",
+      "ten thirty",
+      "half past ten"
+    ],
+    "distractor": "9:00",
+    "locatingSignal": "will now begin",
+    "paraphrase": "revised departure time",
+    "answerWindow": [
+      20410,
+      26710
+    ],
+    "explanationVi": "Chín giờ là lịch cũ. Giờ bắt đầu mới là 10 giờ 30, sớm hơn 10 phút là giờ đến nhận bản đồ."
+  },
+  {
+    "audioId": "audio.listening.part-2.museum",
+    "questionId": "question.listening.museum",
+    "part": 2,
+    "question": "Where should visitors meet the guide today?",
+    "answer": "courtyard",
+    "alternatives": [
+      "the courtyard",
+      "in the courtyard"
+    ],
+    "distractor": "west gallery",
+    "locatingSignal": "Today",
+    "paraphrase": "gathering point",
+    "answerWindow": [
+      13847,
+      19137
+    ],
+    "explanationVi": "Phòng trưng bày phía tây đang sơn. Hôm nay đoàn tập trung ở sân trong."
+  },
+  {
+    "audioId": "audio.listening.part-3.study",
+    "questionId": "question.listening.study",
+    "part": 3,
+    "question": "What will the first student prepare?",
+    "answer": "tally sheet",
+    "alternatives": [
+      "a tally sheet",
+      "the tally sheet",
+      "a counting sheet"
+    ],
+    "distractor": "weather forecast",
+    "locatingSignal": "I’ll prepare",
+    "paraphrase": "a form for recording counts",
+    "answerWindow": [
+      24823,
+      30563
+    ],
+    "explanationVi": "Người nói đầu tiên chuẩn bị phiếu đếm. Người còn lại xem dự báo thời tiết."
+  },
+  {
+    "audioId": "audio.listening.part-4.lecture",
+    "questionId": "question.listening.lecture",
+    "part": 4,
+    "question": "What should be measured instead of separate bus rides?",
+    "answer": "entire journey",
+    "alternatives": [
+      "the entire journey",
+      "whole journey",
+      "the whole journey",
+      "total journey time",
+      "the total journey time"
+    ],
+    "distractor": "each bus in isolation",
+    "locatingSignal": "instead of",
+    "paraphrase": "total travel time including transfers",
+    "answerWindow": [
+      24090,
+      31380
+    ],
+    "explanationVi": "Tính cả thời gian đợi khi chuyển tuyến, không chỉ tính từng chặng xe chạy."
+  }
+]

@@ -1,0 +1,30 @@
+#meet|Dog owner
+name|Who's this little fellow?|Giới thiệu Milo.|This is Milo.|His name is Milo.|Milo|Dùng This is để giới thiệu.|This is ___.|Cần có tên chú chó.
+walk|Would he like to go outside?|Nói rằng Milo muốn đi dạo.|He wants to go for a walk.|He'd love a walk.|walk|Sau wants dùng to và động từ nguyên thể.|He wants to ___.|Hãy nói rõ hoạt động đi dạo.
+#leash|Housemate
+find|What do you need before you leave?|Nói bạn cần dây dắt chó.|I need a leash.|I need Milo's leash.|leash|Dùng a trước danh từ đếm được số ít.|I need ___.|Kiểm tra cách viết từ leash.
+ready|Where are you going now?|Nói bạn sẽ đưa Milo ra ngoài.|I'm taking Milo outside.|I'm going outside with Milo.|outside|Dùng hiện tại tiếp diễn cho kế hoạch sắp tới.|I'm taking ___ outside.|Hãy nêu cả Milo và hướng di chuyển.
+#moss|Gardener
+spot|What can you see on that rock?|Nói bạn thấy rêu.|I can see moss.|There's moss on the rock.|moss|Moss ở đây không cần mạo từ a.|I can see ___.|Chú ý danh từ chỉ rêu.
+surface|Is the rock damp or dry to the touch?|Mô tả tảng đá ẩm.|It feels damp.|The rock is damp.|damp|Sau feel dùng tính từ.|It feels ___.|Hãy mô tả độ ẩm.
+#mia|Mia
+water|What can I get you?|Xin nước cho chó của bạn.|Could I have some water for my dog?|Can I get some water for Milo?|water|Dùng Could I để yêu cầu lịch sự.|Could I have ___ for my dog?|Nêu món cần xin và đối tượng nhận.
+thanks|Here you go. Anything else?|Cảm ơn và từ chối thêm.|No, thank you.|That's all, thanks.|thanks|Dùng That's all khi đã gọi đủ.|No, ___.|Thêm lời cảm ơn sau khi từ chối.
+#sam|Sam
+introduce|What's your dog's name?|Giới thiệu Milo với Sam.|This is Milo.|His name is Milo.|Milo|His chỉ sự sở hữu.|His name is ___.|Dùng câu giới thiệu có tên Milo.
+home|Where are you headed?|Nói bạn đang về nhà.|I'm heading home.|We're going home.|home|Home chỉ hướng nên không thêm to.|We're going ___.|Kiểm tra giới từ trước home.
+#bowl|Housemate
+where|Where is Milo's bowl?|Nói bát ở trong bếp.|It's in the kitchen.|His bowl is in the kitchen.|kitchen|Dùng in the với căn phòng cụ thể.|It's in the ___.|Nhớ mạo từ trước kitchen.
+fill|What will you put in it?|Nói bạn sẽ đổ nước vào bát.|I'll fill it with water.|I'll put water in it.|water|Dùng fill something with something.|I'll fill it with ___.|Kiểm tra giới từ đi với fill.
+#delivery|Courier
+vehicle|Which vehicle should we use?|Đề xuất xe bán tải.|Let's use the pickup truck.|We should use the pickup truck.|pickup truck|Sau should dùng động từ nguyên thể.|We should use ___.|Nêu rõ loại xe tải.
+reason|Why that one?|Giải thích cần chỗ cho hàng.|We need space for the cargo.|It has room for the cargo.|cargo|Room nghĩa là chỗ trống khi không đếm được.|We need space for ___.|Liên hệ sức chứa với hàng hóa.
+#cleanup|Park cleaner
+notice|What did you notice near the pond?|Nói bạn thấy rác gần ao.|I saw litter near the pond.|There was litter by the pond.|litter|Saw là quá khứ của see.|I saw ___ near the pond.|Dùng litter cho rác bị vứt bừa bãi.
+sort|The blue bin is marked for recycling plastic bottles. Where does this clean plastic bottle go?|Nói chai thuộc thùng tái chế theo nhãn tại đây.|It goes in the recycling bin.|Put it in the recycling bin.|recycling bin|Với it dùng goes ở hiện tại đơn.|It goes in the ___.|Nêu loại thùng rác cụ thể.
+#kitchen|Host
+milk|Where should I put the milk?|Đề nghị cất sữa vào tủ lạnh.|Put it in the fridge.|Put it in the refrigerator.|fridge|Dùng câu mệnh lệnh bắt đầu bằng động từ.|Put it in the ___.|Nêu nơi giữ lạnh.
+plates|And where are the plates?|Nói đĩa ở trong tủ.|They're in the cupboard.|The plates are in the cupboard.|cupboard|Dùng are với chủ ngữ số nhiều.|They're in the ___.|Kiểm tra dạng số nhiều của be.
+#crossing|Neighbor
+cross|Where should we cross?|Đề xuất qua đường ở vạch sang đường.|Let's use the crosswalk.|We should cross at the crosswalk.|crosswalk|Dùng at để xác định điểm sang đường.|We should cross at the ___.|Nêu địa điểm cụ thể.
+wait|Why are you waiting?|Nói đèn dành cho người đi bộ vẫn đỏ.|The light is still red.|It's still red.|still|Still đứng sau động từ be.|The light is still ___.|Nêu màu tín hiệu hiện tại.

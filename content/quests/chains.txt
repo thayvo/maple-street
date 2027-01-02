@@ -1,0 +1,5 @@
+milo|Giúp Milo có nước uống|meet,leash,moss,mia,sam,bowl
+delivery|Chọn xe và giải thích sức chứa|delivery|pickup truck,cargo
+pond|Nhận diện rác và chọn thùng theo nhãn tại công viên|cleanup|litter,plastic bottle
+pantry|Cất thực phẩm và tìm đồ dùng|kitchen|fridge,cupboard
+walking|Xác định điểm qua đường và tín hiệu|crossing|sidewalk,crosswalk

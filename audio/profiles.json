@@ -1,0 +1,106 @@
+{
+  "coach": {
+    "role": "Clear US pronunciation tutor",
+    "profileRef": "us-681636d45c18"
+  },
+  "mia": {
+    "role": "Warm casual caf\u00e9 employee",
+    "profileRef": "us-bcf2487d176b"
+  },
+  "sam": {
+    "role": "Friendly young neighbor",
+    "profileRef": "us-bfbf2cf3bf8c"
+  },
+  "interviewer": {
+    "role": "Measured professional interviewer",
+    "profileRef": "us-fe2d7673111f"
+  },
+  "ticketA": {
+    "role": "Student buying a train ticket",
+    "profileRef": "us-bcf2487d176b"
+  },
+  "ticketB": {
+    "role": "Helpful railway clerk",
+    "profileRef": "us-bfbf2cf3bf8c"
+  },
+  "studyA": {
+    "role": "Student presenting a proposal",
+    "profileRef": "us-8dff363ae89d"
+  },
+  "studyB": {
+    "role": "Student discussing limitations",
+    "profileRef": "us-feaca03e5931"
+  },
+  "lecture": {
+    "role": "University lecturer",
+    "profileRef": "us-681636d45c18"
+  },
+  "park": {
+    "role": "Welcoming park guide",
+    "profileRef": "us-3a21ba4ac41f"
+  },
+  "museum": {
+    "role": "Professional museum guide",
+    "profileRef": "us-fe2d7673111f"
+  },
+  "lily": {
+    "role": "Energetic polite sales associate",
+    "profileRef": null
+  },
+  "nora": {
+    "role": "Tired but friendly working adult",
+    "profileRef": null
+  },
+  "ethan": {
+    "role": "Professional customer service",
+    "profileRef": null
+  },
+  "olivia": {
+    "role": "Confident office manager",
+    "profileRef": null
+  },
+  "jacob": {
+    "role": "Clear railway employee",
+    "profileRef": null
+  },
+  "receptionist": {
+    "role": "Welcoming and precise",
+    "profileRef": null
+  },
+  "police": {
+    "role": "Calm and direct",
+    "profileRef": null
+  },
+  "cashier": {
+    "role": "Quick polite responses",
+    "profileRef": null
+  },
+  "doctor": {
+    "role": "Measured explanations",
+    "profileRef": null
+  },
+  "nurse": {
+    "role": "Reassuring and clear",
+    "profileRef": null
+  },
+  "neighbor": {
+    "role": "Older neighbor, patient",
+    "profileRef": null
+  },
+  "office": {
+    "role": "Casual office employee",
+    "profileRef": null
+  },
+  "bus": {
+    "role": "Practical driver",
+    "profileRef": null
+  },
+  "airport": {
+    "role": "Crisp airport announcements",
+    "profileRef": null
+  },
+  "news": {
+    "role": "Measured presenter",
+    "profileRef": null
+  }
+}
