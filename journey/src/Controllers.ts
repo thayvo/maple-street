@@ -5,6 +5,7 @@ import { distance } from "./World";
 import type { Node } from "@babylonjs/core/node";
 import "@babylonjs/core/Culling/ray";
 export class CameraController {
+  zoom = 3.36;
   yaw = 0;
   pitch = 0.31;
   first = false;
@@ -27,7 +28,7 @@ export class CameraController {
     );
     let length = 0;
     if (!this.first)
-      for (let t = 0.08; t <= 3.36; t += 0.08) {
+      for (let t = 0.08; t <= this.zoom; t += 0.08) {
         const q = at.subtract(ahead.scale(t));
         if (q.y < 0.19 || q.y > 3.04 || this.world.blocked(q.x, q.z, 0.14, q.y))
           break;

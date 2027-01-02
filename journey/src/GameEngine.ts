@@ -15,7 +15,10 @@ import {
   InteractionSystem,
 } from "./Controllers";
 import ids from "../ids.json";
+import { spawn, inside as inHouse, type Pose } from "./SaveSystem";
 export interface Bridge {
+  pose?: Pose;
+  checkpoint: (pose: Pose) => void;
   stage: number;
   paused: boolean;
   interact: (name: Target) => void;
@@ -56,6 +59,49 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
     interaction = new InteractionSystem(world);
   const p = player.position,
     dp = dog.p.position;
+  const fallback = spawn(events.stage);
+  const saved = events.pose ?? fallback;
+  const clearPoint = (a: { x: number; z: number }) => !world.blocked(a.x, a.z);
+  const pos =
+    [saved.player, saved.safeSpawn, fallback.player].find(
+      (a) => clearPoint(a) && (events.stage !== 4 || !inHouse(a)),
+    ) ?? fallback.player;
+  p.set(pos.x, 0, pos.z);
+  const pet =
+    pos === saved.player && clearPoint(saved.milo) ? saved.milo : fallback.milo;
+  dp.set(pet.x, 0, pet.z);
+  hero.p.rotation.y = saved.rotation;
+  Object.assign(cam, saved.camera);
+  let safeSpawn = pos;
+  const coords = (v: Vector3) => ({ x: v.x, z: v.z });
+  function snapshot(): Pose {
+    if (!world.blocked(p.x, p.z, 0.39) && Math.abs(p.z - 4) > 0.6)
+      safeSpawn = coords(p);
+    return {
+      player: coords(p),
+      rotation: hero.p.rotation.y,
+      milo: coords(dp),
+      location: inHouse(p) ? "home" : "street",
+      safeSpawn,
+      camera: {
+        pitch: cam.pitch,
+        yaw: cam.yaw,
+        first: cam.first,
+        zoom: cam.zoom,
+      },
+    };
+  }
+  let last = JSON.stringify(snapshot()),
+    lastWrite = 0;
+  function checkpoint() {
+    const pose = snapshot(),
+      data = JSON.stringify(pose);
+    if (data !== last) {
+      events.checkpoint(pose);
+      last = data;
+    }
+    lastWrite = performance.now();
+  }
   const rope = CreateLines(
     "leash",
     { points: [p, dp], updatable: true },
@@ -67,7 +113,7 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
   let near: Target | undefined,
     time = 0,
     lastStatus = "",
-    wasOutside = false;
+    wasOutside = !inHouse(p);
   function step(dt: number) {
     time += dt;
     const heading = player.move(dt, cam.yaw);
@@ -148,6 +194,7 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
       lastStatus = status;
     }
     scene.render();
+    if (performance.now() - lastWrite > 750) checkpoint();
   }
   const ac = new AbortController(),
     options = { signal: ac.signal };
@@ -155,6 +202,17 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
     if (target && !events.paused) events.interact(target);
   };
   const clear = () => player.keys.clear();
+  window.addEventListener("pagehide", checkpoint, options);
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.hidden) {
+        clear();
+        checkpoint();
+      }
+    },
+    options,
+  );
   window.addEventListener("blur", clear, options);
   window.addEventListener("resize", () => engine.resize(), options);
   window.addEventListener(
@@ -218,11 +276,15 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
   engine.runRenderLoop(draw);
   return {
     use,
+    snapshot,
     keys: player.keys,
     toggle: () => (cam.first = !cam.first),
     reset: () => {
       p.set(0, 0, -1);
       dp.set(-0.87, 0, 0.75);
+      safeSpawn = { x: 0, z: -1 };
+      hero.p.rotation.y = 0;
+      cam.first = false;
       cam.yaw = 0;
       cam.pitch = 0.31;
       wasOutside = false;

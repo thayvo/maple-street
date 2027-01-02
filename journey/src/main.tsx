@@ -4,7 +4,7 @@ import "@fontsource-variable/nunito";
 import "./style.css";
 import { start, type Bridge } from "./GameEngine";
 import { entries, tasks, answer, suggestions, next } from "virtual:legacy";
-import { read, write } from "./SaveSystem";
+import { restore, write, type Pose } from "./SaveSystem";
 import type { Target } from "./World";
 
 const words = new Map(entries.map((e) => [e.name, e]));
@@ -14,10 +14,11 @@ const speaker = new Audio();
 function App() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const game = useRef<ReturnType<typeof start> | null>(null);
-  const [save, setSave] = useState(read);
+  const [initial] = useState(restore);
+  const [save, setSave] = useState(initial.save);
   const [panel, setPanel] = useState<Target>();
   const [feedback, setFeedback] = useState("");
-  const [warn, setWarn] = useState("");
+  const [warn, setWarn] = useState(initial.notice);
   const [loading, setLoading] = useState("Đang dựng khu phố…");
   const [hud, setHud] = useState<{
     near?: Target;
@@ -27,6 +28,8 @@ function App() {
   }>({ inside: true, meters: 0, angle: 0 });
   const bridge = useRef<Bridge>({
     stage: save.stage,
+    pose: save.pose,
+    checkpoint: (pose: Pose) => persist(pose),
     paused: false,
     interact: () => {},
     returnHome: () => {},
@@ -36,6 +39,11 @@ function App() {
     },
   });
   const state = useRef(save);
+  function persist(pose?: Pose) {
+    state.current = { ...state.current, pose };
+    if (!write(state.current))
+      setWarn("Không lưu được. Vui lòng kiểm tra dung lượng trình duyệt.");
+  }
   function record(names: string[] = [], step?: number) {
     const current = state.current;
     const updated = {
@@ -56,7 +64,7 @@ function App() {
         updated.words.push(name);
     state.current = updated;
     bridge.current.stage = updated.stage;
-    if (!write(updated)) setWarn("Trình duyệt không cho phép lưu tiến độ.");
+    persist(step === -1 ? undefined : game.current?.snapshot());
     setSave(updated);
   }
   function close() {
@@ -198,7 +206,11 @@ function App() {
           </button>
         ))}
       </nav>
-      {warn && <aside>{warn}</aside>}
+      {warn && (
+        <aside role="alert">
+          {warn} <button onClick={() => setWarn("")}>Đã hiểu</button>
+        </aside>
+      )}
       {panel && (
         <div
           className="modal"
