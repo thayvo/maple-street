@@ -19,18 +19,18 @@ engine|động cơ|The * stalled at the junction.|We heard the * start outside.|
 fuel|nhiên liệu|This van uses less * on long trips.|Rising * prices affect delivery costs.|We ran out of * near the bridge.
 driver|tài xế|The * stopped for a pedestrian.|Ask the * where to get off.|Our * took a shortcut through town.
 bus|xe buýt|The last * leaves at ten.|We caught a * to the market.|Is this * accessible to wheelchair users?
-traffic|lưu lượng xe cộ|Heavy * delayed the ambulance.|The new bypass diverts * away from schools.|When does * ease on Maple Street?
+traffic|xe cộ lưu thông|Heavy * delayed the ambulance.|The new bypass diverts * away from schools.|When does * ease on Maple Street?
 #Street
 sidewalk|vỉa hè|A bicycle lay across the *.|The city widened the * near the school.|Can two wheelchairs pass on this *?
 mailbox|hộp thư|I dropped the envelope into the *.|Our * is next to the gate.|A parcel was too big for the *.
 trash can|thùng rác|Put the wrapper in the *.|The * overflowed after the picnic.|A raccoon tipped over the *.
-crosswalk|vạch sang đường|We waited at the * for the signal.|Drivers slowed down near the *.|The paint on the * has faded.
+crosswalk|phần đường có vạch dành cho người đi bộ sang đường|We waited at the * for the signal.|Drivers slowed down near the *.|The paint on the * has faded.
 street|đường phố|Our * floods every summer.|A bakery opened across the *.|Which * leads to the station?
 road|đường|The * curves around the hill.|Workers closed the * for repairs.|Is there another * to the farm?
 bench|ghế dài|We shared a * under the oak.|Someone left a scarf on the *.|The council installed a * at the bus stop.
 coffee shop|quán cà phê|Mia works at a * downtown.|The * closes early on Fridays.|Can we meet outside the *?
 park|công viên|The * has a new dog run.|Families picnic in the * on weekends.|A stream runs through the *.
-curb|mép vỉa hè|The taxi pulled up to the *.|Milo paused at the *.|A ramp connects the * to the road.
+curb|bó vỉa (gờ ngăn vỉa hè với lòng đường)|The taxi pulled up to the *.|Milo paused at the *.|A ramp connects the * to the road.
 #Kitchen
 refrigerator|tủ lạnh|The * hums at night.|Put the milk back in the *.|Is there room in the * for this cake?
 microwave|lò vi sóng|The * beeped twice.|I heated my soup in the *.|How wide is the shelf above the *?
@@ -41,7 +41,7 @@ oven|lò nướng|The * takes ten minutes to heat up.|A loaf is baking in the *.
 fridge|tủ lạnh|A shopping list hangs on the *.|We keep fruit in the bottom drawer of the *.|The * door would not close.
 sink|bồn rửa|A spoon fell into the *.|The * drains slowly.|Rinse the vegetables in the *.
 jar|lọ|I saved a glass * for jam.|The lid came off the *.|How many beans fit in this *?
-mug|ca uống nước|My * has a chipped handle.|Sam poured tea into a blue *.|A warm * sat beside the newspaper.
+mug|cốc có quai|My * has a chipped handle.|Sam poured tea into a blue *.|A warm * sat beside the newspaper.
 stool|ghế đẩu|She pulled a * up to the counter.|The * wobbles on uneven tiles.|Can you slide the * under the table?
 bowl|bát|Pour the flour into a large *.|The * slipped out of my hands.|We shared a * of noodles.
 bread|bánh mì|The bakery sells fresh * every morning.|We sliced the * for lunch.|There is hardly any * left.
@@ -56,14 +56,14 @@ door|cửa|The * creaked as it opened.|A draft blew the * shut.|Can you hold the
 floor|sàn nhà|Wet footprints covered the *.|We swept the * after dinner.|A coin rolled across the *.
 room|phòng|This * gets plenty of sunlight.|We booked a quiet * for the interview.|Which * overlooks the courtyard?
 key|chìa khóa|I keep a spare * with Mia.|This * fits the garage lock.|Sam lost his * on the way home.
-stairs|cầu thang|The * lead to a small attic.|Milo ran down the *.|A rug lies at the foot of the *.
+stairs|các bậc cầu thang|The * lead to a small attic.|Milo ran down the *.|A rug lies at the foot of the *.
 hallway|hành lang|Shoes lined the *.|The narrow * leads to the kitchen.|We hung family photos in the *.
 #Living room
 window|cửa sổ|Open the * to let in some air.|The * looks out onto a garden.|Rain tapped against the *.
 plant|cây trồng|A small * sits on the windowsill.|This * needs indirect sunlight.|Mia moved the * away from the heater.
 sofa|ghế sofa|Milo curled up on the *.|A toy rolled under the *.|Will the * fit through the doorway?
 table|bàn|We set the * for four.|The * folds flat for storage.|Sam spread a map across the *.
-chair|ghế tựa|Pull up a * and join us.|The * needs a new cushion.|I offered my * to a guest.
+chair|ghế có tựa lưng|Pull up a * and join us.|The * needs a new cushion.|I offered my * to a guest.
 lamp|đèn|A reading * stands beside the sofa.|The * casts a soft glow.|Could you move the * closer?
 rug|thảm trải sàn|The * muffles footsteps.|We rolled up the * before painting.|A red * brightens the room.
 curtain|rèm cửa|The * fluttered in the breeze.|Draw the * to block the glare.|Milo peeked out from behind the *.
@@ -87,7 +87,7 @@ car|ô tô|Our * needs a wash.|We parked the * in the shade.|Can your * carry fi
 toolbox|hộp dụng cụ|Sam keeps a hammer in his *.|The metal * is heavy.|I borrowed a * to fix the gate.
 bicycle|xe đạp|Mia rides a * to work.|My * has a flat tire.|Lock your * to the rack.
 wheel|bánh xe|The front * spins freely.|A loose * made the cart wobble.|Mud stuck to the *.
-driveway|lối xe vào nhà|A van blocked the *.|We cleared snow from the *.|The * slopes toward the street.
+driveway|lối xe từ đường vào nhà|A van blocked the *.|We cleared snow from the *.|The * slopes toward the street.
 #Pets
 dog|chó|Our * answers to Milo.|Does your * enjoy long walks?|A friendly * greeted us at the gate.
 leash|dây dắt chó|Clip the * onto Milo's collar.|The * got tangled around a post.|Keep your dog on a * near traffic.
@@ -103,7 +103,7 @@ rain|mưa|Heavy * flooded the path.|We waited for the * to stop.|The garden need
 noise|tiếng ồn|Traffic * keeps me awake.|A hedge can soften street *.|Residents complained about construction *.
 litter|rác vứt bừa bãi|Volunteers picked up * by the river.|Wind blew * across the playground.|How could the park reduce *?
 pollution|ô nhiễm|Water * threatens local wildlife.|Residents track * near the factory.|Can cleaner buses reduce air *?
-carbon emissions|lượng khí thải carbon|The fleet reports its * annually.|Rail freight could cut * on this route.|Who should pay to reduce *?
+carbon emissions|lượng phát thải carbon|The fleet reports its * annually.|Rail freight could cut * on this route.|Who should pay to reduce *?
 fuel consumption|mức tiêu thụ nhiên liệu|We tracked * over three months.|Idling increases * during deliveries.|How does tire pressure affect *?
 green space|không gian xanh|The neighborhood lacks public *.|Residents want more * near schools.|A vacant lot became a shared *.
 compost|phân hữu cơ|We spread * around the roses.|The gardener added * to the soil.|Food scraps can become *.
