@@ -24,6 +24,8 @@ static partial class Progress
             e.SceneId,e.ObjectId,e.NpcId,e.QuestId,e.VocabularyId,e.SenseId}) Check(id == null || Valid(id), "id");
         Check(e.Answer is null or { Length: <= 256 } && (e.Answers == null || e.Answers.Length <= 16 && e.Answers.All(x => x is { Length: > 0 and <= 256 })), "answer size");
         var word = e.VocabularyId is null ? null : Registry.Resolve(e.VocabularyId);
+        if (e.EventType is ("AnswerQuestion" or "Review" or "ViewHint" or "ViewModel") && word == null && e.QuestionId is string question && question.StartsWith("question.sense.") && question.EndsWith(".pilot") && Registry.Data.Keys.ContainsKey(question))
+            word = "vocab." + question["question.sense.".Length..^".pilot".Length];
         string sense = e.SenseId ?? "";
         if (word != null)
         {
@@ -60,7 +62,7 @@ static partial class Progress
                     Check(Registry.Data.Pilot.Contains(word[6..]) && q == "question." + expected &&
                         (sense == "" || sense == expected) && (e.ExerciseId == null || e.ExerciseId == "exercise." + expected), "question mismatch");
                     sense = expected;
-                    key = [[word[6..].Replace('-', ' ')]];
+                    key = Registry.Data.Keys[q!];
                     answers = e.Answer == null ? null : [e.Answer];
                 }
                 break;
@@ -82,6 +84,7 @@ static partial class Progress
         }
         if (e.EventType is not ("AnswerQuestion" or "Review" or "ViewModel" or "ViewHint")) Check(word == null, "unrelated vocabulary");
         int hint = e.EventType == "ViewModel" || e.Status == "model-answer-viewed" ? 5 : e.HintLevel;
+        if (e.Status == "correct-after-hint") hint = Math.Max(1, hint);
         if (q != null)
         {
             var prior = await s.One("""

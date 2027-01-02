@@ -77,11 +77,13 @@ def run():
     assert a(batch,group)==b(batch,group)
     assert [r["code"] for r in a(batch,group)]==[200,200,400]
     a(batch,[e]*51,400)
+    assert [r["code"] for r in a(batch,[dict(e,xp=10000),e,None])]==[400,200,400]
     other=client()
     register(other)
     other.player=other("v1/profile")["playerId"]
     other(events,e,403,**{"X-Maple-Player":a.player})
     assert other(vocab)["items"]==[]
+    assert a(events,event("answer-key","AnswerQuestion",questionId="question.sense.fridge.pilot",attemptId="ak",answer="refrigerator",hintLevel=5))["result"]["xp"]==0
     assert a("save")["completed"]==["unmapped"]
     print("PASS v1 legacy import, 10/11 CAS, Milo reload, stage 4 fallback, replay, isolation")
     return a,b

@@ -8,12 +8,13 @@ const slug=w=>w.trim().toLowerCase().replaceAll(' ','-');
 const original=[...rows('vocabulary/local.tsv'),...readdirSync('vocabulary').filter(p=>/^part-.*tsv$/.test(p)).sort().flatMap(p=>read('vocabulary/'+p).trim().split(/\r?\n/))].map(r=>slug(r.split('\t')[0]));
 const pilot=rows('sentences/pilot.txt').filter(r=>!r.startsWith('#')).map(r=>slug(r.split('|')[0]));
 const keys={};
-let dialogue;
-for(const row of rows('dialogues/pilot.txt')){
- const [id,,,a,b]=row.split('|');
- if(id.startsWith('#')) {dialogue='dialogue.'+id.slice(1);keys[dialogue]=[];}
- else keys[dialogue].push([a,b]);
-}
+const root=process.argv[2];
+const {migrate,extend}=await import(root+'/src/learning/catalog.ts');
+const {exercises,readDialogues}=await import(root+'/src/learning/practice.ts');
+const parts=readdirSync('vocabulary').filter(p=>/^part-.*tsv$/.test(p)).sort().map(p=>read('vocabulary/'+p));
+const catalog=extend(migrate(parts,read('ielts.tsv'),read(root+'/content/vocabulary/local.tsv')),read(root+'/content/sentences/pilot.txt'));
+for(const item of exercises([...catalog.entries.values()])) keys[item.question.questionId]=[item.question.answers];
+for(const d of readDialogues(read(root+'/content/dialogues/pilot.txt'))) keys[d.dialogueId]=d.turns.map(t=>t.answers);
 for(const d of districts) for(const s of d.staff) keys['city:staff:'+s.id]=s.fields.map(f=>f.values);
 const chartSource=read('charts.js').split('const css =')[0];
 for(const q of runInNewContext(chartSource+'\nall')) keys['chart:'+q.id]=[[q.answers[0]]];

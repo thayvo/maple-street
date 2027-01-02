@@ -12,15 +12,30 @@ record ActionInput(string EventId, string ActionId, string TargetId, string? Evi
 record MiloState(int CurrentStage, string? CurrentActionId, string[] CompletedActions, DateTime StartedAt, DateTime UpdatedAt,
  DateTime? CompletedAt, DateTime? ClaimedAt, int QuestVersion = 1, string QuestId = "milo")
 {
+    public object[] Objectives => Journey.Objectives(this);
     public string Status => CompletedAt == null ? "Active" : "Completed";
 }
 static class Journey
 {
-    static readonly (int Stage, string Id, string Target)[] Steps = [
-        (0,"meet-milo","milo"),(0,"find-leash","leash"),(1,"walk-outside","street"),(1,"find-moss","1"),
-        (2,"request-water","7"),(3,"introduce-milo","8"),(4,"return-home","home"),
-        (5,"find-bowl","18"),(5,"give-water","milo"),(6,"","")];
+    record Step(int Stage, string Id, string Target, string Scene, string Objective, string? Dialogue);
+    static readonly Step[] Steps = LoadSteps();
+    static Step[] LoadSteps()
+    {
+        using var file = new StreamReader(typeof(Journey).Assembly.GetManifestResourceStream("api.milo.json")!);
+        var steps = Parse<Step[]>(file.ReadToEnd());
+        Check(steps.Select(x => x.Stage).Distinct().SequenceEqual(Enumerable.Range(0, 7))
+              && steps.Select(x => x.Id).Distinct().Count() == steps.Length
+              && steps.All(x => Enum.TryParse<Objective>(x.Objective, out _)), "Milo definition");
+        return steps;
+    }
     static readonly (double X, double Z)[] Spawns = [(0, -1), (0, 5.4), (4, 9), (12.5, 9), (0, 7), (.65, 1.35), (.65, 1.35)];
+    public static object[] Objectives(MiloState m) => Steps.Where(x => x.Stage != 6).Select(x => (object)new
+    {
+        actionId = x.Id, type = x.Objective, targetId = x.Target, sceneId = x.Scene, dialogueId = x.Dialogue,
+        status = m.CompletedActions.Contains(x.Id) ? "Completed" : x.Id == m.CurrentActionId ? "Active" :
+            x.Stage < m.CurrentStage ? "LegacyUnknown" : "Locked"
+    }).ToArray();
+
     public static async Task Import(Store s)
     {
         if (await s.One("SELECT 1 FROM legacy_save_imports WHERE player=@p") != null) return;
@@ -51,11 +66,10 @@ static class Journey
         Check(m.CurrentActionId != null && a.ActionId == m.CurrentActionId, "unexpected action", 409);
         int i = Array.FindIndex(Steps, x => x.Id == a.ActionId);
         Check(a.TargetId == Steps[i].Target, "target");
-        var world = await Current(s) ?? await Restore(s);
-        Check(world.SceneId == (i is 0 or 1 or >= 6 ? "home" : "street"), "wrong scene", 409);
-        if (i is 4 or 5)
+        var world = a.ActionId == "return-home" ? await Current(s) ?? await Restore(s) : await Restore(s);
+        Check(world.SceneId == Steps[i].Scene && ValidPoint(world.Position()), "wrong scene", 409);
+        if (Steps[i].Dialogue is string dialogue)
         {
-            var dialogue = i == 4 ? "dialogue.mia" : "dialogue.sam";
             Check(await s.One("""
                 SELECT 1 FROM learning_attempts WHERE player=@p AND eventId=@a0 AND questionId=@a1
                 AND eventType='CompleteDialogue' AND status LIKE 'correct-%'
@@ -64,7 +78,7 @@ static class Journey
         await s.Run("""
             UPDATE player_quests SET completedActions=JSON_ARRAY_APPEND(completedActions,'$',@a0),
             stepIndex=stepIndex+1,updatedAt=@now,completedAt=@a1 WHERE player=@p AND questId='milo'
-            """, a.ActionId, i == 8 ? s.Now : null);
+            """, a.ActionId, Steps[i + 1].Stage == 6 ? s.Now : null);
         await Milestones.Act(s, a.ActionId, a.TargetId);
         return await Milo(s);
     });
@@ -93,7 +107,14 @@ static class Journey
             if (w.WorldVersion == 0 && Safe(w.Position() with { WorldVersion = 1 })) return w with { WorldVersion = 1 };
             if (w.LastSafePosition is { } safe && Safe(safe)) return From(safe, w.SaveVersion, null, w.LastPlayedAt);
         }
-        return Spawn(stage is >= 0 and <= 6 ? stage : 0, w?.SaveVersion ?? 0, w?.LastPlayedAt);
+        long version = w?.SaveVersion ?? 0;
+        if (stage >= 0 && stage < Spawns.Length)
+        {
+            var spawn = Spawn(stage, version, w?.LastPlayedAt);
+            if (Safe(spawn.Position())) return spawn;
+        }
+        var street = From(new(1, "maple", "street", 0, 0, 7, 0), version, "maple-default", w?.LastPlayedAt);
+        return Safe(street.Position()) ? street : Spawn(0, version, w?.LastPlayedAt);
     }
     public static async Task<object> Move(Store s, World w)
     {

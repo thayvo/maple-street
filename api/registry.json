@@ -5104,6 +5104,520 @@
   "pond"
  ],
  "keys": {
+  "question.sense.front-door.pilot": [
+   [
+    "front door"
+   ]
+  ],
+  "question.sense.moss.pilot": [
+   [
+    "moss"
+   ]
+  ],
+  "question.sense.mailbox.pilot": [
+   [
+    "mailbox"
+   ]
+  ],
+  "question.sense.pickup-truck.pilot": [
+   [
+    "pickup truck"
+   ]
+  ],
+  "question.sense.car.pilot": [
+   [
+    "car"
+   ]
+  ],
+  "question.sense.coffee-shop.pilot": [
+   [
+    "coffee shop"
+   ]
+  ],
+  "question.sense.bench.pilot": [
+   [
+    "bench"
+   ]
+  ],
+  "question.sense.kettle.pilot": [
+   [
+    "kettle"
+   ]
+  ],
+  "question.sense.oven.pilot": [
+   [
+    "oven"
+   ]
+  ],
+  "question.sense.fridge.pilot": [
+   [
+    "fridge",
+    "refrigerator"
+   ]
+  ],
+  "question.sense.window.pilot": [
+   [
+    "window"
+   ]
+  ],
+  "question.sense.sink.pilot": [
+   [
+    "sink"
+   ]
+  ],
+  "question.sense.plant.pilot": [
+   [
+    "plant"
+   ]
+  ],
+  "question.sense.jar.pilot": [
+   [
+    "jar"
+   ]
+  ],
+  "question.sense.mug.pilot": [
+   [
+    "mug"
+   ]
+  ],
+  "question.sense.stool.pilot": [
+   [
+    "stool"
+   ]
+  ],
+  "question.sense.bowl.pilot": [
+   [
+    "bowl"
+   ]
+  ],
+  "question.sense.bread.pilot": [
+   [
+    "bread"
+   ]
+  ],
+  "question.sense.dog.pilot": [
+   [
+    "dog"
+   ]
+  ],
+  "question.sense.leash.pilot": [
+   [
+    "leash"
+   ]
+  ],
+  "question.sense.water.pilot": [
+   [
+    "water"
+   ]
+  ],
+  "question.sense.street.pilot": [
+   [
+    "street"
+   ]
+  ],
+  "question.sense.room.pilot": [
+   [
+    "room"
+   ]
+  ],
+  "question.sense.air.pilot": [
+   [
+    "air"
+   ]
+  ],
+  "question.sense.table.pilot": [
+   [
+    "table"
+   ]
+  ],
+  "question.sense.road.pilot": [
+   [
+    "road"
+   ]
+  ],
+  "question.sense.floor.pilot": [
+   [
+    "floor"
+   ]
+  ],
+  "question.sense.park.pilot": [
+   [
+    "park"
+   ]
+  ],
+  "question.sense.key.pilot": [
+   [
+    "key"
+   ]
+  ],
+  "question.sense.kitchen.pilot": [
+   [
+    "kitchen"
+   ]
+  ],
+  "question.sense.noise.pilot": [
+   [
+    "noise"
+   ]
+  ],
+  "question.sense.garden.pilot": [
+   [
+    "garden"
+   ]
+  ],
+  "question.sense.traffic.pilot": [
+   [
+    "traffic"
+   ]
+  ],
+  "question.sense.driver.pilot": [
+   [
+    "driver"
+   ]
+  ],
+  "question.sense.bedroom.pilot": [
+   [
+    "bedroom"
+   ]
+  ],
+  "question.sense.soil.pilot": [
+   [
+    "soil"
+   ]
+  ],
+  "question.sense.bathroom.pilot": [
+   [
+    "bathroom"
+   ]
+  ],
+  "question.sense.bus.pilot": [
+   [
+    "bus"
+   ]
+  ],
+  "question.sense.fuel.pilot": [
+   [
+    "fuel"
+   ]
+  ],
+  "question.sense.garage.pilot": [
+   [
+    "garage"
+   ]
+  ],
+  "question.sense.pollution.pilot": [
+   [
+    "pollution"
+   ]
+  ],
+  "question.sense.bicycle.pilot": [
+   [
+    "bicycle",
+    "bike"
+   ]
+  ],
+  "question.sense.litter.pilot": [
+   [
+    "litter"
+   ]
+  ],
+  "question.sense.recycling.pilot": [
+   [
+    "recycling"
+   ]
+  ],
+  "question.sense.door.pilot": [
+   [
+    "door"
+   ]
+  ],
+  "question.sense.bed.pilot": [
+   [
+    "bed"
+   ]
+  ],
+  "question.sense.cup.pilot": [
+   [
+    "cup"
+   ]
+  ],
+  "question.sense.chair.pilot": [
+   [
+    "chair"
+   ]
+  ],
+  "question.sense.rock.pilot": [
+   [
+    "rock"
+   ]
+  ],
+  "question.sense.rain.pilot": [
+   [
+    "rain"
+   ]
+  ],
+  "question.sense.flower.pilot": [
+   [
+    "flower"
+   ]
+  ],
+  "question.sense.engine.pilot": [
+   [
+    "engine"
+   ]
+  ],
+  "question.sense.truck.pilot": [
+   [
+    "truck"
+   ]
+  ],
+  "question.sense.fence.pilot": [
+   [
+    "fence"
+   ]
+  ],
+  "question.sense.wheel.pilot": [
+   [
+    "wheel"
+   ]
+  ],
+  "question.sense.shower.pilot": [
+   [
+    "shower"
+   ]
+  ],
+  "question.sense.gate.pilot": [
+   [
+    "gate"
+   ]
+  ],
+  "question.sense.mirror.pilot": [
+   [
+    "mirror"
+   ]
+  ],
+  "question.sense.blanket.pilot": [
+   [
+    "blanket"
+   ]
+  ],
+  "question.sense.stairs.pilot": [
+   [
+    "stairs"
+   ]
+  ],
+  "question.sense.cargo.pilot": [
+   [
+    "cargo"
+   ]
+  ],
+  "question.sense.drain.pilot": [
+   [
+    "drain"
+   ]
+  ],
+  "question.sense.collar.pilot": [
+   [
+    "collar"
+   ]
+  ],
+  "question.sense.soap.pilot": [
+   [
+    "soap"
+   ]
+  ],
+  "question.sense.pillow.pilot": [
+   [
+    "pillow"
+   ]
+  ],
+  "question.sense.lamp.pilot": [
+   [
+    "lamp"
+   ]
+  ],
+  "question.sense.lawn.pilot": [
+   [
+    "lawn"
+   ]
+  ],
+  "question.sense.towel.pilot": [
+   [
+    "towel"
+   ]
+  ],
+  "question.sense.sidewalk.pilot": [
+   [
+    "sidewalk",
+    "pavement"
+   ]
+  ],
+  "question.sense.curtain.pilot": [
+   [
+    "curtain"
+   ]
+  ],
+  "question.sense.puppy.pilot": [
+   [
+    "puppy"
+   ]
+  ],
+  "question.sense.flowerpot.pilot": [
+   [
+    "flowerpot"
+   ]
+  ],
+  "question.sense.watering-can.pilot": [
+   [
+    "watering can"
+   ]
+  ],
+  "question.sense.windshield.pilot": [
+   [
+    "windshield",
+    "windscreen"
+   ]
+  ],
+  "question.sense.tire.pilot": [
+   [
+    "tire",
+    "tyre"
+   ]
+  ],
+  "question.sense.trash-can.pilot": [
+   [
+    "trash can",
+    "garbage can",
+    "rubbish bin"
+   ]
+  ],
+  "question.sense.crosswalk.pilot": [
+   [
+    "crosswalk",
+    "pedestrian crossing"
+   ]
+  ],
+  "question.sense.curb.pilot": [
+   [
+    "curb",
+    "kerb"
+   ]
+  ],
+  "question.sense.refrigerator.pilot": [
+   [
+    "refrigerator",
+    "fridge"
+   ]
+  ],
+  "question.sense.microwave.pilot": [
+   [
+    "microwave",
+    "microwave oven"
+   ]
+  ],
+  "question.sense.faucet.pilot": [
+   [
+    "faucet",
+    "tap"
+   ]
+  ],
+  "question.sense.cupboard.pilot": [
+   [
+    "cupboard"
+   ]
+  ],
+  "question.sense.door-handle.pilot": [
+   [
+    "door handle"
+   ]
+  ],
+  "question.sense.power-outlet.pilot": [
+   [
+    "power outlet",
+    "electrical outlet",
+    "power socket"
+   ]
+  ],
+  "question.sense.light-switch.pilot": [
+   [
+    "light switch"
+   ]
+  ],
+  "question.sense.hallway.pilot": [
+   [
+    "hallway"
+   ]
+  ],
+  "question.sense.sofa.pilot": [
+   [
+    "sofa"
+   ]
+  ],
+  "question.sense.rug.pilot": [
+   [
+    "rug"
+   ]
+  ],
+  "question.sense.wardrobe.pilot": [
+   [
+    "wardrobe"
+   ]
+  ],
+  "question.sense.alarm-clock.pilot": [
+   [
+    "alarm clock"
+   ]
+  ],
+  "question.sense.toothbrush.pilot": [
+   [
+    "toothbrush"
+   ]
+  ],
+  "question.sense.toolbox.pilot": [
+   [
+    "toolbox"
+   ]
+  ],
+  "question.sense.driveway.pilot": [
+   [
+    "driveway"
+   ]
+  ],
+  "question.sense.dog-bowl.pilot": [
+   [
+    "dog bowl"
+   ]
+  ],
+  "question.sense.plastic-bottle.pilot": [
+   [
+    "plastic bottle"
+   ]
+  ],
+  "question.sense.carbon-emissions.pilot": [
+   [
+    "carbon emissions"
+   ]
+  ],
+  "question.sense.fuel-consumption.pilot": [
+   [
+    "fuel consumption"
+   ]
+  ],
+  "question.sense.green-space.pilot": [
+   [
+    "green space"
+   ]
+  ],
+  "question.sense.compost.pilot": [
+   [
+    "compost"
+   ]
+  ],
+  "question.sense.pond.pilot": [
+   [
+    "pond"
+   ]
+  ],
   "dialogue.meet": [
    [
     "This is Milo.",
@@ -5137,7 +5651,10 @@
   "dialogue.mia": [
    [
     "Could I have some water for my dog?",
-    "Can I get some water for Milo?"
+    "Can I get some water for Milo?",
+    "Could I get some water for my dog?",
+    "May I have some water for my dog?",
+    "Can I have some water for my dog?"
    ],
    [
     "No thank you.",
@@ -5147,7 +5664,10 @@
   "dialogue.sam": [
    [
     "This is Milo.",
-    "His name is Milo."
+    "His name is Milo.",
+    "Meet Milo.",
+    "My dog’s name is Milo.",
+    "He’s called Milo."
    ],
    [
     "I'm heading home.",

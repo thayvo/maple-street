@@ -3,7 +3,7 @@
 set -eu
 d=$(mktemp -d)
 mkdir "$d/api"
-cp api/*.cs api/*.csproj "$d/api"
+cp api/*.cs api/*.csproj api/milo.json "$d/api"
 cp -r api/Migrations "$d/api/"
 python3 - "$d/api/registry.json" <<'PY'
 import sys,json

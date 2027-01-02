@@ -42,17 +42,23 @@ static partial class Progress
         api.MapGet("/quests/milo", (HttpContext h, MySqlDataSource _) => With(h, async s => await Journey.Milo(s)));
         api.MapPost("/quests/milo/actions", (HttpContext h, ActionInput a) => With(h, s => Journey.Act(s, a)));
         api.MapPost("/learning/events", (HttpContext h, LearningEvent e) => With(h, s => Learn(s, e))).RequireRateLimiting("events");
-        api.MapPost("/learning/events/batch", async (HttpContext h, LearningEvent?[] events) =>
+        api.MapPost("/learning/events/batch", async (HttpContext h, System.Text.Json.JsonElement[] events) =>
         {
             Check(events.Length is > 0 and <= 50, "batch size");
             var output = new List<object>();
-            foreach (var e in events)
+            foreach (var raw in events)
             {
+                LearningEvent? e = null;
                 try
                 {
+                    e = Parse<LearningEvent>(raw.GetRawText());
                     if (e == null) throw new Rejected(400, "event");
                     var body = await With(h, s => Learn(s, e));
                     output.Add(new { e.EventId, code = 200, body });
+                }
+                catch (System.Text.Json.JsonException)
+                {
+                    output.Add(new { eventId = (string?)null, code = 400, body = new { error = "invalid event schema" } });
                 }
                 catch (Rejected x) { output.Add(new { eventId = e?.EventId, code = x.Code, body = x.Body }); }
             }

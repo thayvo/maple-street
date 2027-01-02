@@ -1,0 +1,12 @@
+[
+  {"stage":0,"id":"meet-milo","target":"milo","scene":"home","objective":"InteractObject"},
+  {"stage":0,"id":"find-leash","target":"leash","scene":"home","objective":"CollectItem"},
+  {"stage":1,"id":"walk-outside","target":"street","scene":"street","objective":"WalkDog"},
+  {"stage":1,"id":"find-moss","target":"1","scene":"street","objective":"InteractObject"},
+  {"stage":2,"id":"request-water","target":"7","scene":"street","objective":"TalkToNPC","dialogue":"dialogue.mia"},
+  {"stage":3,"id":"introduce-milo","target":"8","scene":"street","objective":"CompleteDialogue","dialogue":"dialogue.sam"},
+  {"stage":4,"id":"return-home","target":"home","scene":"home","objective":"ReturnHome"},
+  {"stage":5,"id":"find-bowl","target":"18","scene":"home","objective":"InteractObject"},
+  {"stage":5,"id":"give-water","target":"milo","scene":"home","objective":"InteractObject"},
+  {"stage":6,"id":"","target":"","scene":"home","objective":"VisitLocation"}
+]
