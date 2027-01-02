@@ -1,3 +1,4 @@
+import { initialHouse, type Household } from "./Household";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/nunito";
@@ -75,6 +76,26 @@ function App() {
     bridge.current.stage = updated.stage;
     persist(step === -1 ? undefined : game.current?.snapshot());
     setSave(updated);
+  }
+  const house = game.current?.snapshot().house ?? initialHouse();
+  function action(title: string, change: Partial<Household>, finish = false) {
+    return (
+      <button
+        className="do"
+        onClick={() => {
+          if (!game.current?.change(change)) {
+            setFeedback(
+              "Đưa cả bạn và Milo ra khỏi lối cửa trước khi đóng mở.",
+            );
+            return;
+          }
+          if (finish) record([], 5);
+          close();
+        }}
+      >
+        {title}
+      </button>
+    );
   }
   function close() {
     speaker.pause();
@@ -204,7 +225,15 @@ function App() {
           <small className="detail">
             {stage === 4
               ? "Quay qua cửa nhà xanh để vào bếp."
-              : tasks[stage][1]}
+              : stage === 5
+                ? house.bowl === "held"
+                  ? "Đến bồn rửa, mở vòi rồi hứng nước."
+                  : house.bowl === "full"
+                    ? "Đặt bát về chỗ cũ."
+                    : house.bowl === "served"
+                      ? "Mời Milo uống nước."
+                      : "Cầm bát đến bồn rửa hoặc dùng nước Mia đưa ở Beginner."
+                : tasks[stage][1]}
           </small>
         )}
         {stage === 6 && (
@@ -349,16 +378,61 @@ function App() {
               <>
                 <h2>{label(panel)}</h2>
                 {entry ? card(panel) : <small>Khám phá · {panel}</small>}
-                {panel === "Bowl" && stage === 5 && (
-                  <button
-                    onClick={() => {
-                      record([], 5);
-                      close();
-                    }}
-                  >
-                    Cho Milo uống nước
-                  </button>
-                )}
+                <div>
+                  {panel === "Front door" &&
+                    action(house.open ? "Đóng cửa" : "Mở cửa", {
+                      open: !house.open,
+                    })}
+                  {panel === "Fridge" &&
+                    action(house.fridge ? "Đóng tủ lạnh" : "Mở tủ lạnh", {
+                      fridge: !house.fridge,
+                    })}
+                  {panel === "Mailbox" &&
+                    action(house.mail ? "Đóng hộp thư" : "Mở hộp thư", {
+                      mail: !house.mail,
+                    })}
+                  {panel === "Light" &&
+                    action(house.light ? "Tắt đèn" : "Bật đèn", {
+                      light: !house.light,
+                    })}
+                  {panel === "Stool" && (
+                    <button
+                      onClick={() => {
+                        game.current?.sit();
+                        close();
+                      }}
+                    >
+                      Ngồi · Di chuyển để đứng dậy
+                    </button>
+                  )}
+                  {(panel === "Sink" || panel === "Faucet") && (
+                    <>
+                      {action(house.tap ? "Khóa vòi" : "Mở vòi nước", {
+                        tap: !house.tap,
+                      })}
+                      {house.tap &&
+                        house.bowl === "held" &&
+                        action("Hứng nước vào bát", {
+                          tap: false,
+                          bowl: "full",
+                        })}
+                    </>
+                  )}
+                  {panel === "Bowl" && stage === 5 && (
+                    <>
+                      {house.bowl === "floor" &&
+                        action("Cầm bát lên", { bowl: "held" })}
+                      {house.bowl === "held" &&
+                        action("Đặt bát xuống", { bowl: "floor" })}
+                      {house.bowl === "full" &&
+                        action("Đặt bát xuống", { bowl: "served" })}
+                      {(house.bowl === "served" ||
+                        (house.bowl === "floor" &&
+                          lesson.mode === "Beginner")) &&
+                        action("Cho Milo uống nước", { bowl: "served" }, true)}
+                    </>
+                  )}
+                </div>
               </>
             )}
             {feedback && <p role="status">{feedback}</p>}

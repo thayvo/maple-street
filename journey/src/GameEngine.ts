@@ -1,3 +1,4 @@
+import { household, initialHouse, type Household } from "./Household";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
 import { Color4, Color3 } from "@babylonjs/core/Maths/math.color";
@@ -66,6 +67,7 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
     dp = dog.p.position;
   const fallback = spawn(events.stage);
   const saved = events.pose ?? fallback;
+  const house = household(world, hero.p, saved.house);
   const clearPoint = (a: { x: number; z: number }) => !world.blocked(a.x, a.z);
   const pos =
     [saved.player, saved.safeSpawn, fallback.player].find(
@@ -87,6 +89,7 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
     if (!world.blocked(p.x, p.z, 0.39) && Math.abs(p.z - 4) > 0.6)
       safeSpawn = coords(p);
     return {
+      house: { ...house.state },
       player: coords(p),
       rotation: hero.p.rotation.y,
       milo: coords(dp),
@@ -126,9 +129,16 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
     wasOutside = !inHouse(p);
   function step(dt: number) {
     time += dt;
+    if (player.keys.size) seated = false;
     const heading = player.move(dt, cam.yaw);
+    sky.intensity = house.state.light ? 0.84 : 0.45;
+    sun.intensity = house.state.light ? 0.54 : 0.32;
     if (heading !== null) hero.p.rotation.y = heading;
     hero.p.position.copyFrom(p);
+    if (seated) {
+      hero.p.position.set(2.41, 0.14, -1.8);
+      hero.p.rotation.y = Math.PI;
+    }
     hero.animate(
       time,
       dt,
@@ -184,7 +194,10 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
         },
         scene,
       );
-    const goal = ids.miloSteps[events.stage] as Target | undefined;
+    const goal =
+      events.stage === 5 && house.state.bowl === "held"
+        ? "Sink"
+        : (ids.miloSteps[events.stage] as Target | undefined);
     near = interaction.near(p, goal ?? "");
     const inside = inHouse(p);
     const waypoint =
@@ -292,11 +305,22 @@ export function start(canvas: HTMLCanvasElement, events: Bridge) {
   return {
     use,
     snapshot,
+    change: (change: Partial<Household>) => {
+      const ok = house.set(change, p, dp);
+      if (ok) checkpoint();
+      return ok;
+    },
+    sit: () => {
+      seated = true;
+      player.keys.clear();
+    },
     keys: player.keys,
     toggle: () => (cam.first = !cam.first),
     reset: () => {
       p.set(0, 0, -1);
       dp.set(-0.87, 0, 0.75);
+      Object.assign(house.state, initialHouse());
+      house.set({}, p, dp);
       safeSpawn = { x: 0, z: -1 };
       hero.p.rotation.y = 0;
       cam.first = false;

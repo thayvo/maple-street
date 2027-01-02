@@ -97,9 +97,14 @@ export function home(w: World) {
   w.block(3.2, 3.26, 1.22, 1.13, 2.28);
   box(cream, 2.84, 1.57, 2.68, 0.08, 0.53, 0.08);
   box("387d80", 3.2, 1.03, 2.68, 1.2, 0.044, 0.04);
+  w.mark("Stool", post("cf7d39", 2.41, 0.67, -1.8, 0.75, 0.13));
+  post("52384a", 2.41, 0.33, -1.8, 0.16, 0.67);
+  post("52384a", 2.41, 0.05, -1.8, 0.54, 0.07);
+  w.block(2.41, -1.8, 0.72, 0.72, 0.74);
   w.mark("Mug", post("ee785d", 3.99, 1.24, 1.6, 0.25, 0.31));
   const bowl = post("2478c9", 2, 0.131, 1.85, 0.65, 0.25, undefined, 0.82);
   const water = post("a2e4f5", 2, 0.26, 1.85, 0.69, 0.014);
   w.mark("Bowl", bowl);
+  water.name = "water";
   water.metadata = bowl.metadata;
 }

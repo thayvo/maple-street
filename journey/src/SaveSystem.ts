@@ -1,8 +1,10 @@
+import type { Household } from "./Household";
 import { type Attempt, attempt } from "./Attempts.ts";
 export const key = "mapleJourney.preview.v1",
   backup = key + ".backup";
 export type Point = { x: number; z: number };
 export type Pose = {
+  house?: Household;
   trail?: Point[];
   player: Point;
   rotation: number;
@@ -58,6 +60,16 @@ function validPose(p: Pose) {
   const c = p?.camera;
   return (
     point(p?.player) &&
+    (p.house === undefined ||
+      (p.house &&
+        [
+          p.house.open,
+          p.house.fridge,
+          p.house.tap,
+          p.house.mail,
+          p.house.light,
+        ].every((v) => typeof v === "boolean") &&
+        ["floor", "held", "full", "served"].includes(p.house.bowl))) &&
     (p.trail === undefined ||
       (Array.isArray(p.trail) &&
         p.trail.length <= 300 &&
